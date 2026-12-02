@@ -20,6 +20,7 @@
 - **Vault のフォルダ構成はこの節に従う**。「プロジェクトフォルダ構成」は当てはめない（`notes/` を置かない）
 - **Vault のローカルルールは `rules/local-rules.md` に Markdown で書き、直下の `AGENTS.md` から取り込む**。Vault のセッションだけが行う運用 (cron・待受け等) を書き、フォルダ構成はこの節にだけ書く
 - `index.md`: 入口。各ハブ (`!memory`・`!projects`・`!plans`・`!research`・`!rules`) へのリンクを置く
+- **`!` で始まるハブのノート (`!memory`・`!projects`・`!plans`・`!research`・`!rules`) は、同じ形にする**。frontmatter は `title` (`!` を除いたファイル名)・`date` (作った日)・`tags` (種類のタグ `memory`・`project`・`plan`・`research`・`rule` のどれか 1 つと `index`) の順に置く。直後に親のリンク `[[index]]`、空行、`# <一覧の名前>` の見出しを置く
 - `about-me.md`: 利用者について (user)
 - `rules/!rules.md`: ルールの目次。共通ルールを読まない AI エージェント向けの要約を、`rules/` のノートに置いてリンクする
 - `memory/!memory.md`: 起動時に注入する目次。`- [[ノート名]] — 要約（type）`
