@@ -8,6 +8,9 @@ import { findBase, masked } from '../common.ts';
 import { copyTranscript } from '../copy-transcript.ts';
 import { evaluateHandoffGuard, isHandoffDeleteCommand } from '../guard-handoff-delete.ts';
 import { evaluateGeneratedMdGuard } from '../guard-generated-md.ts';
+import { evaluateGitAddAllGuard } from '../guard-git-add-all.ts';
+import { evaluateUtcInRecordGuard } from '../guard-utc-in-record.ts';
+import { checkChoiceNumbers, choiceNumbers } from '../check-choice-numbers.ts';
 import { getTargetFormat } from '../convert-after-write.ts';
 
 describe('antigravity-hooks: common', () => {
@@ -141,6 +144,106 @@ describe('antigravity-hooks: guard-generated-md', () => {
 				toolCall: { name: 'edit_file', args: { Path: join(tmp, 'spec.html') } },
 			});
 			assert.equal(resHtml.decision, 'allow');
+		} finally {
+			rmSync(tmp, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('antigravity-hooks: guard-git-add-all', () => {
+	it('git add -A / . やパス無し git commit を deny する', () => {
+		assert.equal(
+			evaluateGitAddAllGuard({ toolCall: { name: 'run_command', args: { CommandLine: 'git add -A' } } }).decision,
+			'deny',
+		);
+		assert.equal(
+			evaluateGitAddAllGuard({ toolCall: { name: 'run_command', args: { CommandLine: 'git add .' } } }).decision,
+			'deny',
+		);
+		assert.equal(
+			evaluateGitAddAllGuard({ toolCall: { name: 'run_command', args: { CommandLine: 'git commit -m "msg"' } } }).decision,
+			'deny',
+		);
+	});
+
+	it('名指しの git add / git commit -- <path> は allow する', () => {
+		assert.equal(
+			evaluateGitAddAllGuard({ toolCall: { name: 'run_command', args: { CommandLine: 'git add README.md' } } }).decision,
+			'allow',
+		);
+		assert.equal(
+			evaluateGitAddAllGuard({ toolCall: { name: 'run_command', args: { CommandLine: 'git commit -m "msg" -- README.md' } } }).decision,
+			'allow',
+		);
+	});
+});
+
+describe('antigravity-hooks: guard-utc-in-record', () => {
+	it('_config/ の HTML に JST 無しの UTC を書く操作を deny する', () => {
+		assert.equal(
+			evaluateUtcInRecordGuard({
+				toolCall: {
+					name: 'write_file',
+					args: { Path: 'notes/_config/log.html', Content: '<p>2026-12-07 10:00 UTC</p>' },
+				},
+			}).decision,
+			'deny',
+		);
+		assert.equal(
+			evaluateUtcInRecordGuard({
+				toolCall: {
+					name: 'edit_file',
+					args: {
+						Path: 'notes/_config/log.html',
+						Edits: [{ Target: 'a', Replacement: '<p>2026-12-07 10:00 UTC</p>' }],
+					},
+				},
+			}).decision,
+			'deny',
+		);
+	});
+
+	it('同じ行に JST がある場合や _config/ 以外は allow する', () => {
+		assert.equal(
+			evaluateUtcInRecordGuard({
+				toolCall: {
+					name: 'write_file',
+					args: { Path: 'notes/_config/log.html', Content: '<p>19:00 JST (10:00 UTC)</p>' },
+				},
+			}).decision,
+			'allow',
+		);
+		assert.equal(
+			evaluateUtcInRecordGuard({
+				toolCall: {
+					name: 'write_file',
+					args: { Path: 'notes/other.html', Content: '<p>10:00 UTC</p>' },
+				},
+			}).decision,
+			'allow',
+		);
+	});
+});
+
+describe('antigravity-hooks: check-choice-numbers', () => {
+	it('コードブロックや引用を除いた選択肢番号を抽出する', () => {
+		const text = '案 999-A と 999-B があります。\n```\n888-A\n```\n> 777-A\n「666-A」';
+		assert.deepEqual(choiceNumbers(text), ['999']);
+	});
+
+	it('予約や decisions に無い番号があれば警告メッセージを返す', () => {
+		const tmp = mkdtempSync(join(tmpdir(), 'ag-choice-'));
+		try {
+			mkdirSync(join(tmp, '.git'));
+			mkdirSync(join(tmp, 'notes/40_issues/items'), { recursive: true });
+			mkdirSync(join(tmp, 'notes/40_issues/decisions'), { recursive: true });
+			writeFileSync(join(tmp, 'notes/40_issues/items/project-uuid.txt'), 'project_uuid: 11111111111111111111111111111111\n', 'utf8');
+			writeFileSync(join(tmp, 'notes/40_issues/decisions/d1.md'), '900-A を選んだ\n', 'utf8');
+			const transcript = join(tmp, 'transcript.jsonl');
+			writeFileSync(transcript, JSON.stringify({ role: 'assistant', content: '900-A と 901-A を提案します。' }) + '\n', 'utf8');
+
+			const warn = checkChoiceNumbers({ workspacePaths: [tmp], transcriptPath: transcript });
+			assert.ok(warn && warn.includes('901'));
 		} finally {
 			rmSync(tmp, { recursive: true, force: true });
 		}
