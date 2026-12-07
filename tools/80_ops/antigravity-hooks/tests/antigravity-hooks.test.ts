@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { findBase, masked } from '../common.ts';
 import { copyTranscript } from '../copy-transcript.ts';
 import { evaluateHandoffGuard, isHandoffDeleteCommand } from '../guard-handoff-delete.ts';
+import { evaluateGeneratedMdGuard } from '../guard-generated-md.ts';
 import { getTargetFormat } from '../convert-after-write.ts';
 
 describe('antigravity-hooks: common', () => {
@@ -103,5 +104,45 @@ describe('antigravity-hooks: convert-after-write', () => {
 		assert.deepEqual(getTargetFormat('edit_file', 'D:/work/index.html'), { path: 'D:/work/index.html', format: 'html' });
 		assert.equal(getTargetFormat('write_file', 'D:/work/readme.md'), null);
 		assert.equal(getTargetFormat('run_command', 'D:/work/test.ps1'), null);
+	});
+});
+
+describe('antigravity-hooks: guard-generated-md', () => {
+	it('同名 .html が存在する .md の write_file / edit_file を deny する', () => {
+		const tmp = mkdtempSync(join(tmpdir(), 'ag-genmd-'));
+		try {
+			writeFileSync(join(tmp, 'spec.html'), '<h1>spec</h1>', 'utf8');
+			const mdPath = join(tmp, 'spec.md');
+
+			const resWrite = evaluateGeneratedMdGuard({
+				toolCall: { name: 'write_file', args: { Path: mdPath } },
+			});
+			assert.equal(resWrite.decision, 'deny');
+
+			const resEdit = evaluateGeneratedMdGuard({
+				workspacePaths: [tmp],
+				toolCall: { name: 'edit_file', args: { Path: 'spec.MD' } },
+			});
+			assert.equal(resEdit.decision, 'deny');
+		} finally {
+			rmSync(tmp, { recursive: true, force: true });
+		}
+	});
+
+	it('同名 .html が無い .md や .html 自体は allow する', () => {
+		const tmp = mkdtempSync(join(tmpdir(), 'ag-genmd-ok-'));
+		try {
+			const resMd = evaluateGeneratedMdGuard({
+				toolCall: { name: 'write_file', args: { Path: join(tmp, 'notes.md') } },
+			});
+			assert.equal(resMd.decision, 'allow');
+
+			const resHtml = evaluateGeneratedMdGuard({
+				toolCall: { name: 'edit_file', args: { Path: join(tmp, 'spec.html') } },
+			});
+			assert.equal(resHtml.decision, 'allow');
+		} finally {
+			rmSync(tmp, { recursive: true, force: true });
+		}
 	});
 });

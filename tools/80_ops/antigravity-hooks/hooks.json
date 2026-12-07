@@ -22,6 +22,20 @@
       }
     ]
   },
+  "generated-md-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/work/ai-agent-rules/tools/80_ops/antigravity-hooks/guard-generated-md.ts\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "encoding-converter": {
     "PostToolUse": [
       {
