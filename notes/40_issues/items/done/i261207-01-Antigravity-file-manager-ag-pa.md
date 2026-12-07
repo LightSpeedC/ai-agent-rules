@@ -5,8 +5,9 @@ title: Antigravity (file-manager-ag-parent) で HTML 正本の .md 直接編集�
 group: Antigravity フック
 created: 2026-12-07
 started: 2026-12-07 22:31
+closed: 2026-12-07 22:41
 from: file-manager-ag-parent
-confirmed: false
+confirmed: true
 refs: m261207-2d
 ---
 
