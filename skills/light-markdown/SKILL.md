@@ -15,7 +15,7 @@ description: ai-agent-rules の共通ルール「HTML→Markdown 変換ルール
 - **html2md を流したら、出力の指摘 (★) を読み、利用者に中身を説明してから対応する**。件数だけ見て終えない。「変換完了」の表示で済ませない
 - **指摘ごとに、原因が資料にあるか道具にあるかを確かめる**。資料なら直す。道具なら、どう直すかを共通ルールの文書に書き、ai-agent-tools の側で直してもらう
 - **警告 (▲ 更新日) は、本文を書き換えた資料だけ更新日を直す**。体裁だけの変更なら直さない
-- **html2md は、`details` の `id` を Markdown にも残す** (`<details id="i261027-0r">`)。落とすと、課題へのリンク (`issues.md#i261027-0r`) の行き先が Markdown 側で無くなる (2026-11-03 時点で落としている。ai-agent-tools の側で直す)
+- **html2md は、`details` の `id` を Markdown にも残す** (`<details id="i261027-0r">`)。落とすと、課題へのリンク (`issues.md#i261027-0r`) の行き先が Markdown 側で無くなる
 - 変換対象は root の `README.html` と `notes/` 配下の html。`docs/` など別のフォルダは `--dir`、root 直下の README 以外は `--extra` で渡す
 - **毎回すべての対象を渡す**。`--extra`・`--dir` を忘れて素で走らせると、渡さなかった html へのリンクが README 側で `.md` から `.html` に戻る（生成済みの .md が書き換わる）
 - 利用方法の詳細（コマンド・オプション・変換対象の外し方・検査の読み方）は `T:/ai-agent-tools/TOOLS-USAGE.md` を参照
