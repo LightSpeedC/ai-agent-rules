@@ -25,6 +25,9 @@ before(() => {
 	writeFileSync(join(project, 'notes/40_issues/decisions/i1-d1-x.md'), '---\nlegacy_ids: [":proj:16-A"]\n---\n');
 	// 字の付かない旧番号 (:名前:NN) の形。実際の決定にある
 	writeFileSync(join(project, 'notes/40_issues/decisions/i1-d2-y.md'), '---\nlegacy_ids: :proj:14\n---\n');
+	// 課題の本文に文として書かれた番号も、既存の決定として数える (課題 i261204-01)
+	mkdirSync(join(project, 'notes/40_issues/items/todo'), { recursive: true });
+	writeFileSync(join(project, 'notes/40_issues/items/todo/i1-issue.md'), '---\nid: i1\n---\n前に決まった 1148-A を引く。\n');
 	numbers = join(work, 'numbers');
 	mkdirSync(join(numbers, `uuid_${uuid}_proj/choices/419`), { recursive: true });
 });
@@ -74,6 +77,10 @@ describe('check-choice-numbers (Stop フック)', () => {
 
 	test('字の付かない旧番号 (:名前:14) も、使ってよい番号として数える', () => {
 		assert.equal(run('legacy-bare', ['前に決めた 14-A のとおりです。']).out, null);
+	});
+
+	test('課題の本文に書かれた番号は、既存の決定として数える (課題 i261204-01)', () => {
+		assert.equal(run('issue-body', ['前に決まった 1148-A のとおりです。']).out, null);
 	});
 
 	test('予約に無い番号があれば止めて、その番号を知らせる', () => {

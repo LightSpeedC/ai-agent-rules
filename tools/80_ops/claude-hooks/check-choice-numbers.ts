@@ -39,6 +39,15 @@ function listDir(path: string): string[] {
 	}
 }
 
+// 課題の置き場 (items/ 以下、todo・doing・done 等の下も含む) の .md の相対パス
+function listItemFiles(path: string): string[] {
+	try {
+		return (readdirSync(path, { recursive: true }) as string[]).filter((name) => name.endsWith('.md'));
+	} catch {
+		return [];
+	}
+}
+
 // 使ってよい番号: 予約した番号と、決定に出てくる番号
 function knownNumbers(projectDir: string, uuid: string): Set<string> {
 	const known = new Set<string>();
@@ -52,6 +61,11 @@ function knownNumbers(projectDir: string, uuid: string): Set<string> {
 		for (const m of readText(join(decisions, file)).matchAll(/^title: *(\d{1,4}):/gm)) known.add(m[1]);
 		// 字の付かない旧番号 (:名前:14)
 		for (const m of readText(join(decisions, file)).matchAll(/:[\w.-]+:(\d{1,4})(?![\d-])/g)) known.add(m[1]);
+	}
+	// 課題の本文に文として書かれた番号も、既存の決定として数える (課題 i261204-01)
+	const items = join(projectDir, 'notes/40_issues/items');
+	for (const file of listItemFiles(items)) {
+		for (const m of readText(join(items, file)).matchAll(/(\d{1,4})-[A-Z]/g)) known.add(m[1]);
 	}
 	return known;
 }
