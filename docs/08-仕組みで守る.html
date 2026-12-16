@@ -85,7 +85,7 @@ body{counter-reset:secnum;} section h1{counter-increment:secnum;} section h1::be
 <div class="titlebar"><div class="inner">
 <h1>08. 仕組みで守る</h1>
 <p class="lead">書いたルールを、AI が守れないことがあります。そこで、破ろうとしたら自動で止める仕組み (フック) を足します。助っ人の「フックくん」と一緒に、英語の混入・失敗した編集の後の commit などを止めます</p>
-<p class="date">📅 作成: 2026-11-26 / 更新: 2026-11-27</p>
+<p class="date">📅 作成: 2026-11-26 / 更新: 2026-12-17</p>
 </div></div>
 
 <div class="wrap">
@@ -225,7 +225,7 @@ body{counter-reset:secnum;} section h1{counter-increment:secnum;} section h1::be
 
 <div class="fail">
 <h3>たとえ話: 復唱する前に、引継ぎを消す</h3>
-<p>引継ぎのファイル (07 で出てきました) は、次のセッションが、読んで復唱してから消します。復唱する前に消すと、ユーザが書き漏れを確かめられなくなります。そこで、<strong>復唱の無いまま消す操作を、フックが止めます</strong>。</p>
+<p>引継ぎのファイル (07 で出てきました) は、次のセッションが、読んで復唱し、消してよいかを聞いてから消します。復唱する前に消すと、ユーザが書き漏れを確かめられなくなります。そこで、<strong>復唱の無いまま消す操作を、フックが止めます</strong>。</p>
 </div>
 
 <figure>

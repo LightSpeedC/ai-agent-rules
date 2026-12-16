@@ -86,7 +86,7 @@ body{counter-reset:secnum;} section h1{counter-increment:secnum;} section h1::be
 <div class="titlebar"><div class="inner">
 <h1>07. 並べて動かす</h1>
 <p class="lead">メインの AI が、別のセッション (サブエージェント) を呼んで、並べて動かすようになります。レビュー専用のセッション・状態の色・引継ぎ・セッション間の指示の扱いを、クロード君の失敗から足します</p>
-<p class="date">📅 作成: 2026-11-26 / 更新: 2026-11-27</p>
+<p class="date">📅 作成: 2026-11-26 / 更新: 2026-12-17</p>
 </div></div>
 
 <div class="wrap">
@@ -236,12 +236,12 @@ body{counter-reset:secnum;} section h1{counter-increment:secnum;} section h1::be
 <marker id="m-07-3a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#4a5568"/></marker>
 </defs>
 <rect x="10" y="14" width="150" height="50" rx="10" fill="url(#g-07-3a)"/><text x="85" y="44" fill="#fff" font-size="13" text-anchor="middle">前のメイン</text>
-<rect x="230" y="14" width="160" height="50" rx="10" fill="url(#g-07-3b)"/><text x="310" y="38" fill="#fff" font-size="13" text-anchor="middle">引継ぎ.md</text><text x="310" y="55" fill="#fff" font-size="12" text-anchor="middle">セッションの名前と ID を書く</text>
+<rect x="230" y="14" width="160" height="50" rx="10" fill="url(#g-07-3b)"/><text x="310" y="38" fill="#fff" font-size="13" text-anchor="middle">引継ぎ-名前.md</text><text x="310" y="55" fill="#fff" font-size="12" text-anchor="middle">セッションの名前と ID を書く</text>
 <rect x="460" y="14" width="150" height="50" rx="10" fill="url(#g-07-3a)"/><text x="535" y="44" fill="#fff" font-size="13" text-anchor="middle">次のメイン</text>
 <path d="M160 39 H228" stroke="#4a5568" stroke-width="2.5" marker-end="url(#m-07-3a)"/>
 <path d="M390 39 H458" stroke="#4a5568" stroke-width="2.5" marker-end="url(#m-07-3a)"/>
 <rect x="60" y="86" width="500" height="50" rx="10" fill="url(#g-07-3b)"/><text x="310" y="108" fill="#fff" font-size="13" text-anchor="middle">セッションを起こす前に、全セッションの一覧を「名前」で引く</text><text x="310" y="126" fill="#fff" font-size="13" text-anchor="middle">同じ役目のセッションがあれば、新しく起こさず、そこへ頼む</text>
-<rect x="60" y="150" width="500" height="46" rx="10" fill="url(#g-07-3c)"/><text x="310" y="170" fill="#fff" font-size="13" text-anchor="middle">別のセッションの知らせは、要約で済ませない。ファイルを開いて、全文を復唱する</text><text x="310" y="187" fill="#fff" font-size="12" text-anchor="middle">引継ぎ.md は commit せず、読み終えたら、復唱してから消す</text>
+<rect x="60" y="150" width="500" height="46" rx="10" fill="url(#g-07-3c)"/><text x="310" y="170" fill="#fff" font-size="13" text-anchor="middle">別のセッションの知らせは、要約で済ませない。ファイルを開いて、全文を復唱する</text><text x="310" y="187" fill="#fff" font-size="12" text-anchor="middle">引継ぎのファイルは commit せず、復唱し、消してよいか聞いてから消す</text>
 </svg>
 <figcaption>セッションは、誰が起こしたかではなく、名前で追う</figcaption>
 </figure>
@@ -254,11 +254,11 @@ body{counter-reset:secnum;} section h1{counter-increment:secnum;} section h1::be
 <h3>足した決まり</h3>
 <ul>
 <li>記録が 50 MB に達したら、作業の区切りで、ユーザに<strong>引継ぎを提案</strong>する。自分の判断で、セッションを終えない</li>
-<li>「引継ぎ」と指示されたら、先に chat の待受けと cron を止める。そのあと、プロジェクトの root に <code>引継ぎ.md</code> を書き、<strong>書いた内容を、そのまま復唱</strong>する (要約しない)。<code>引継ぎ.md</code> は commit しない</li>
-<li>次のセッションは、<code>引継ぎ.md</code> を読み終えたら、内容を復唱してから消す。そして、書かれた状態を今の状態と照らし、もう済んでいるものと違う点を書く</li>
+<li>「引継ぎ」と指示されたら、先に chat の待受けと cron を止める。そのあと、プロジェクトの root に <code>引継ぎ-&lt;名前&gt;.md</code> を書き、<strong>書いた内容を、そのまま復唱</strong>する (要約しない)。<code>引継ぎ-&lt;名前&gt;.md</code> は commit しない。引継ぎの内容は、ファイルでもメッセージでも、全文で渡す</li>
+<li>次のセッションは、引継ぎの内容を読み終えたら、内容を復唱する。そして、書かれた状態を今の状態と照らし、もう済んでいるものと違う点を書く。ファイルは、消してよいかをユーザに聞き、「消して」と言われてから消す</li>
 <li><strong>セッションは、名前で追う</strong>。セッションを起こす前、作業を割り当てる前に、<code>linked</code> を付けない全セッションの一覧を、名前で引く。同じ役目 (名前) のセッションが既にあれば、新しく起こさず、そこへ頼む</li>
-<li>引継ぎのとき、<code>引継ぎ.md</code> に、生きているセッションの名前とセッション ID を書く</li>
-<li>別のセッションの worktree (git の作業フォルダを分けたもの) の <code>引継ぎ.md</code> をメインが受け取るときは、知らせではなく、<strong>ファイルを開いて全文を復唱</strong>する</li>
+<li>引継ぎのとき、引継ぎの内容に、生きているセッションの名前とセッション ID を書く</li>
+<li>別のセッションの worktree (git の作業フォルダを分けたもの) の引継ぎをメインが受け取るときは、知らせ (要約) ではなく、<strong>全文を受け取って復唱</strong>する</li>
 </ul>
 <p class="src">出典: 共通ルール「記録と運用」の「セッションを引き継ぐ」</p>
 
