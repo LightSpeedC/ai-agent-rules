@@ -51,11 +51,6 @@
 
 <!-- DB のテーブル・列・索引を定義・変更するときは、Skill ツールで `light-db-schema` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-db-schema/SKILL.md` を読む。 -->
 
-# 設計の原則
-
-@rules/design-rules.md
-<!-- アプリの構成 (スレッド・プロセス・外部の部品の扱い) を決めるときは `rules/design-rules.md` を読み、その指示に従うこと。 -->
-
 # 性能
 
 @rules/performance-rules.md
@@ -75,11 +70,6 @@
 
 @rules/windows-desktop-rules.md
 <!-- Win32 の画面 (窓・DPI・IME・GDI・COM) を持つアプリを作る・試験するときは `rules/windows-desktop-rules.md` を読み、その指示に従うこと。 -->
-
-# 品質レビューの受け方
-
-@rules/quality-review-rules.md
-<!-- 品質レビューを頼むとき、レビューの結果をルールに返すときは `rules/quality-review-rules.md` を読み、その指示に従うこと。 -->
 
 # テストのルール
 
