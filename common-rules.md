@@ -13,6 +13,7 @@
 
 @rules/workflow-principles-rules.md
 <!-- 作業の進め方（修正の単位・実装順序・課題管理・範囲・案の出し方等）を決めるときは `rules/workflow-principles-rules.md` を読み、その指示に従うこと。 -->
+<!-- 機能を足す・動きを変える・課題を実装する・資料を書く・作業がひと区切りついたときは、Skill ツールで `light-feature-workflow` を呼び、その指示に従うこと。 -->
 
 ## 確認と失敗
 
