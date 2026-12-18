@@ -44,6 +44,13 @@ describe('番号を差し込む', () => {
 		assert.match(r.context, /最大は 34/);
 		assert.match(r.context, /issue choice next/);
 	});
+	test('予約があるときは、決定に残る旧い大きな連番ではなく、予約の最大を出す', () => {
+		writeFileSync(join(project, 'notes/40_issues/decisions/i1-d9.md'), '---\ntitle: 1148: 旧い連番\nchosen: A\n---\n1148-A\n');
+		const r = run({ prompt: '進めて', cwd: project });
+		assert.match(r.context, /最大は 34/);
+		assert.doesNotMatch(r.context, /1148/);
+		rmSync(join(project, 'notes/40_issues/decisions/i1-d9.md'));
+	});
 	test('ほかのプロジェクトの予約は数えない', () => {
 		assert.doesNotMatch(run({ prompt: '進めて', cwd: project }).context, /999/);
 	});

@@ -49,12 +49,18 @@ function listItemFiles(path: string): string[] {
 }
 
 // 使ってよい番号: 予約した番号と、決定に出てくる番号
-export function knownNumbers(projectDir: string, uuid: string): Set<string> {
-	const known = new Set<string>();
+// issue choice next で予約した番号だけ (決定に出てくる旧い番号は含めない)
+export function reservedNumbers(uuid: string): Set<string> {
+	const reserved = new Set<string>();
 	const top = process.env.AI_AGENT_TOOLS_NUMBERS_DIR ?? join(homedir(), '.ai-agent-tools', 'numbers');
 	for (const dir of listDir(top).filter((name) => name.startsWith(`uuid_${uuid}_`))) {
-		for (const n of listDir(join(top, dir, 'choices'))) known.add(n);
+		for (const n of listDir(join(top, dir, 'choices'))) reserved.add(n);
 	}
+	return reserved;
+}
+
+export function knownNumbers(projectDir: string, uuid: string): Set<string> {
+	const known = reservedNumbers(uuid);
 	const decisions = join(projectDir, 'notes/40_issues/decisions');
 	for (const file of listDir(decisions).filter((name) => name.endsWith('.md'))) {
 		for (const m of readText(join(decisions, file)).matchAll(/(\d{1,4})-[A-Z]/g)) known.add(m[1]);

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv } from 'node:process';
-import { knownNumbers } from './check-choice-numbers.ts';
+import { knownNumbers, reservedNumbers } from './check-choice-numbers.ts';
 
 export function contextFor(max: number): string {
 	return `選択肢の番号: このプロジェクトの予約済み・決定済みの最大は ${max}。選択肢を出すなら、issue choice next で取った番号だけを使う。記憶から振った番号は、予約に無いと Stop で差し戻される (共通ルール「複数の解決案がある場合の対応」)。`;
@@ -30,7 +30,9 @@ if (isMain) {
 				uuid = undefined;
 			}
 			if (uuid) {
-				const numbers = [...knownNumbers(input.cwd, uuid)].map(Number).filter((n) => Number.isFinite(n));
+				// 予約した番号があれば、その最大。決定に残る旧い連番は、issue choice next が返す番号とずれるため使わない
+				const reserved = [...reservedNumbers(uuid)].map(Number).filter((n) => Number.isFinite(n));
+				const numbers = reserved.length > 0 ? reserved : [...knownNumbers(input.cwd, uuid)].map(Number).filter((n) => Number.isFinite(n));
 				if (numbers.length > 0) {
 					process.stdout.write(JSON.stringify({
 						hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: contextFor(Math.max(...numbers)) },
