@@ -90,13 +90,13 @@
 <tr><td>html-rules.md</td><td class="num">21.6 KB</td><td>skill <code>light-html</code></td><td>「HTML の資料を作る・直すとき」</td></tr>
 <tr><td>markdown-rules.md</td><td class="num">9.3 KB</td><td>skill <code>light-markdown</code></td><td>「HTML から Markdown を作る・html2md を流すとき」</td></tr>
 <tr><td>github-pages-rules.md</td><td class="num">6.1 KB</td><td>skill <code>light-github-pages</code></td><td>「GitHub Pages を公開する・push 後に確かめるとき」</td></tr>
-<tr><td>cloud-rules.md</td><td class="num">6.2 KB</td><td>skill <code>light-cloud</code> → 実装の結果: 核に残した (29-A。クラウドには <code>~/.claude/skills</code> が無いため)</td><td>「クラウドの環境 (<code>CLAUDE_CODE_REMOTE</code> が true) で作業するとき」</td></tr>
+<tr><td>cloud-rules.md</td><td class="num">6.2 KB</td><td>skill <code>light-cloud</code> → 実装の結果: いったん核に残した (29-A。クラウドには <code>~/.claude/skills</code> が無いため)。12/18 に 29-A を覆して移した (501-B、70a2ac0。クラウドで読まれるかは、利用者が後で確かめる)</td><td>「クラウドの環境 (<code>CLAUDE_CODE_REMOTE</code> が true) で作業するとき」</td></tr>
 <tr><td>tutorial-rules.md</td><td class="num">4.0 KB</td><td>skill <code>light-tutorial</code></td><td>「学習資料を作るとき」</td></tr>
 <tr><td>sqlite-rules.md</td><td class="num">3.4 KB</td><td>skill <code>light-sqlite</code></td><td>「SQLite を扱うとき」。<strong>最初の試験の章にする</strong></td></tr>
 <tr><td>db-schema-rules.md</td><td class="num">3.3 KB</td><td>skill <code>light-db-schema</code></td><td>「DB のテーブル・列・索引を定義するとき」</td></tr>
 <tr><td>spec-rules.md</td><td class="num">3.1 KB</td><td>skill <code>light-spec</code></td><td>「仕様を書く・置き場を決めるとき」</td></tr>
 <tr><td>html-log-rules.md</td><td class="num">1.6 KB</td><td>skill <code>light-html-log</code></td><td>「ログを HTML で出すとき」</td></tr>
-<tr><td>performance・robustness・design・maintainability・windows-desktop・quality-review</td><td class="num">各 0.1〜1.3 KB</td><td>核 (そのまま)</td><td>見出しと適用条件だけの小さいファイル。移す効果が無い</td></tr>
+<tr><td>performance・robustness・design・maintainability・quality-review</td><td class="num">各 0.1〜1.3 KB</td><td>核 (そのまま)</td><td>見出しと適用条件だけの小さいファイル。移す効果が無い。windows-desktop は 2.8 KB に育っていたため、12/18 に skill <code>light-windows-desktop</code> へ移した (501-A、3dd72bd)</td></tr>
 </tbody>
 </table></div>
 <p>核に残る分の見込み: 6.2 + 6.0 + 17.3 + 8.4 + 9.4 + 6.8 + 3.2 + 8 + 5 + 1.0 + 約 3 = 約 74 KB。約 2.7 万トークン (1 トークンあたり約 2.6 バイトの実測比から。<strong>見込みで、実測は移した後に /context で行う</strong>)。</p>
