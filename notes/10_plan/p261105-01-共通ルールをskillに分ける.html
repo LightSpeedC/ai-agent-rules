@@ -142,9 +142,13 @@
 <tr><td class="nowrap">2026-11-05</td><td>移す前</td><td class="num">約 7.5 万トークン</td><td class="num">約 198 KB</td><td>課題 i261105-01 の記録</td></tr>
 <tr><td class="nowrap">2026-11-05</td><td>見込み (19-A)</td><td class="num">約 2.7 万トークン</td><td class="num">約 74 KB</td><td>ファイルの大きさからの見込み。実測ではない</td></tr>
 <tr><td class="nowrap">2026-12-18</td><td>状況別の章を skill へ移した後 (496-A の前)</td><td class="num">4.57 万トークン (7.6%)</td><td class="num">約 120 KB</td><td><code>common-rules.md</code> 7,477 バイトと <code>rules/</code> 112,810 バイトを <code>wc</code> で測った。ローカルルールなどの分も Memory files に含まれる</td></tr>
+<tr><td class="nowrap">2026-12-18</td><td>「機能を追加・変更するときの順序」の章を skill へ移した後 (499-B)</td><td class="num">4.2 万トークン (7.0%)</td><td class="num">約 110 KB</td><td><code>common-rules.md</code> 7,699 バイトと <code>rules/</code> 102,459 バイトを <code>wc</code> で測った。会話を圧縮して読み込み直した後に、利用者が <code>/context</code> を実行して貼った</td></tr>
 </tbody>
 </table></div>
 <ul>
+	<li>499-B の前後の差は、Memory files が 4.57 万から 4.2 万で、約 0.37 万トークンの減り。バイト数では約 10 KB (120 KB から 110 KB) の減り。移した本文は日本語で約 3,600 字なので、減った量とほぼ合う。</li>
+	<li>移した直後の測定 (同じ会話を開いたまま) は 4.57 万のまま変わらなかった。共通ルールは会話を開くときに読み込まれ、開いたままでは、移す前の本文が残るため。<strong>この見込みは、圧縮後の値が減ったことで裏付けられた。</strong></li>
+	<li>バイト数とトークン数は別の量。前の見込み (約 2.7 万) は、バイト数の比で出した値で、日本語の 1 字あたりのトークン数を見ていない。見込みを立てるときは、字数で数える。</li>
 	<li>同じ日のコンテキスト全体は 20 万 / 60 万 (33%)。Memory files は Messages (8.1 万) に次ぐ固定分で、MCP tools (2.8 万) と System tools (2.4 万) より大きい。</li>
 	<li>Skills の欄は 7,491 トークン。うち <code>light-</code> の 14 本は、1 本あたり 60〜100 で、合計 約 1,030 (欄の中の値の足し算)。説明文だけが常時読み込まれ、本文は呼んだときだけなので、増えた分は小さい。</li>
 	<li>見込み (約 2.7 万) との差は、約 1.9 万トークン。<strong>原因は確かめていない。</strong>核に残した <code>workflow-principles-rules.md</code> (31 KB) と <code>workflow-record-rules.md</code> (18.5 KB) が見込みより大きいことが、バイト数からは疑える。</li>
