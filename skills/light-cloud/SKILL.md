@@ -1,3 +1,8 @@
+---
+name: light-cloud
+description: ai-agent-rules の共通ルール「クラウド作業のルール」。クラウドの環境 (Claude Code on the web 等、毎回作り直される Linux のコンテナ。環境変数 CLAUDE_CODE_REMOTE が true) や、作り直されない Linux の VM で作業する、cloud-session-start でセッションを準備する、クラウドで使うプロジェクトの AGENTS.md を書く、クラウドで commit・push する、セッションにリポジトリを足すときは、答える前に必ずこの skill を呼んで本文を読む。本文には説明文に無い決まりがあり、一般知識では代われない。
+---
+
 # クラウド作業のルール
 
 適用条件: クラウドの環境（Claude Code on the web 等、毎回作り直される Linux のコンテナ）で作業するとき。Claude Code では環境変数 `CLAUDE_CODE_REMOTE` が `true` になる。「並べる置き場」は、作り直されない Linux の VM にも当てる。

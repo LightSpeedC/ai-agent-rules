@@ -85,8 +85,7 @@
 
 # クラウド作業のルール
 
-@rules/cloud-rules.md
-<!-- クラウドの環境（Claude Code on the web 等、毎回作り直される Linux のコンテナ）で作業するときは `rules/cloud-rules.md` を読み、その指示に従うこと。 -->
+<!-- クラウドの環境 (環境変数 `CLAUDE_CODE_REMOTE` が `true`) や作り直されない Linux の VM で作業するときは、Skill ツールで `light-cloud` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-cloud/SKILL.md` を読む。 -->
 
 # HTMLデザインルール
 
