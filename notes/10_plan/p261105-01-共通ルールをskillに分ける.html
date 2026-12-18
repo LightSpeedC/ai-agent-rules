@@ -11,9 +11,10 @@
 		--link: #1a4fa0; --accent: var(--navy1, #12224d); --accent2: var(--navy2, #2f5fbf); --soft: #f2f5fb;
 	}
 	.ch01 { --accent: hsl(280, 78%, 25%); --accent2: hsl(280, 58%, 55%); --soft: hsl(280, 28%, 95%); }
-	.ch02 { --accent: hsl(186.7, 78%, 25%); --accent2: hsl(186.7, 58%, 55%); --soft: hsl(186.7, 28%, 95%); }
-	.ch03 { --accent: hsl(93.3, 78%, 25%); --accent2: hsl(93.3, 58%, 55%); --soft: hsl(93.3, 28%, 95%); }
-	.ch04 { --accent: hsl(0, 78%, 25%); --accent2: hsl(0, 58%, 55%); --soft: hsl(0, 28%, 95%); }
+	.ch02 { --accent: hsl(210, 78%, 25%); --accent2: hsl(210, 58%, 55%); --soft: hsl(210, 28%, 95%); }
+	.ch03 { --accent: hsl(140, 78%, 25%); --accent2: hsl(140, 58%, 55%); --soft: hsl(140, 28%, 95%); }
+	.ch04 { --accent: hsl(70, 78%, 25%); --accent2: hsl(70, 58%, 55%); --soft: hsl(70, 28%, 95%); }
+	.ch05 { --accent: hsl(0, 78%, 25%); --accent2: hsl(0, 58%, 55%); --soft: hsl(0, 28%, 95%); }
 	body { margin: 0; background: #ffffff; color: var(--ink, #1c2330); font-size: 15.5px; line-height: 1.85; font-family: sans-serif; }
 	a { color: var(--link, #1a4fa0); background: transparent; }
 	.titlebar { background: #12224d; background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf)); color: #ffffff; padding: 34px 30px 30px; }
@@ -43,7 +44,7 @@
 	<div class="inner">
 		<h1>p261105-01 共通ルールを skill に分けて常時読み込みを減らす</h1>
 		<p class="lead">共通ルール (<code>common-rules.md</code> と <code>rules/</code>、約 198 KB、約 7.5 万トークン) の状況別の章を skill に移し、常時読み込む分を核だけにする。入力: <code>rules/</code> の全ファイル。出力: <code>skills/</code> の <code>SKILL.md</code> 群と、ホームの skill の置き場へのシンボリックリンク、変更後の <code>common-rules.md</code>。</p>
-		<p class="date">📅 作成: 2026-11-05 / 更新: 2026-11-06</p>
+		<p class="date">📅 作成: 2026-11-05 / 更新: 2026-12-18</p>
 	</div>
 </div>
 
@@ -129,6 +130,25 @@
 	<li><strong>クラウド (<code>../ai-agent-rules/</code>) では、ホームの skill の置き場が無い。</strong>クラウド向けの置き場とリンクの張り方は、別の計画にする。この計画の範囲に入れない。</li>
 	<li><strong>Codex は、skill の仕組みを調べていない。</strong>18-B のとおり、<code>common-rules.md</code> のコメントから <code>skills/…/SKILL.md</code> を読ませる。</li>
 	<li><strong>同じ文を 2 か所に置かない。</strong>移す章は、移した後に <code>rules/</code> 側の本文を消す。</li>
+</ul>
+</section>
+
+<section class="ch05" id="ch05">
+<h1>測定の記録</h1>
+<p><code>/context</code> の Memory files を、2026-12-18 のこのセッションで測った値。利用者が実行して貼った (CLI の別プロセスは、認証の期限切れで測れなかった)。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>測った日</th><th>時点</th><th>Memory files</th><th>常時読み込みのバイト数</th><th>備考</th></tr></thead>
+<tbody>
+<tr><td class="nowrap">2026-11-05</td><td>移す前</td><td class="num">約 7.5 万トークン</td><td class="num">約 198 KB</td><td>課題 i261105-01 の記録</td></tr>
+<tr><td class="nowrap">2026-11-05</td><td>見込み (19-A)</td><td class="num">約 2.7 万トークン</td><td class="num">約 74 KB</td><td>ファイルの大きさからの見込み。実測ではない</td></tr>
+<tr><td class="nowrap">2026-12-18</td><td>状況別の章を skill へ移した後 (496-A の前)</td><td class="num">4.57 万トークン (7.6%)</td><td class="num">約 120 KB</td><td><code>common-rules.md</code> 7,477 バイトと <code>rules/</code> 112,810 バイトを <code>wc</code> で測った。ローカルルールなどの分も Memory files に含まれる</td></tr>
+</tbody>
+</table></div>
+<ul>
+	<li>同じ日のコンテキスト全体は 20 万 / 60 万 (33%)。Memory files は Messages (8.1 万) に次ぐ固定分で、MCP tools (2.8 万) と System tools (2.4 万) より大きい。</li>
+	<li>Skills の欄は 7,491 トークン。うち <code>light-</code> の 14 本は、1 本あたり 60〜100 で、合計 約 1,030 (欄の中の値の足し算)。説明文だけが常時読み込まれ、本文は呼んだときだけなので、増えた分は小さい。</li>
+	<li>見込み (約 2.7 万) との差は、約 1.9 万トークン。<strong>原因は確かめていない。</strong>核に残した <code>workflow-principles-rules.md</code> (31 KB) と <code>workflow-record-rules.md</code> (18.5 KB) が見込みより大きいことが、バイト数からは疑える。</li>
+	<li>次の測定は、496-A (この 2 本の状況別の章を skill へ移す) を終えた後。前後の差を、この表に足す (i261105-01-d7 ・ d9)。</li>
 </ul>
 </section>
 
