@@ -1,3 +1,8 @@
+---
+name: light-windows-desktop
+description: ai-agent-rules の共通ルール「Windows のデスクトップアプリ」。Win32 の画面 (窓・DPI・IME・GDI・COM) を持つアプリを作る・試験する、試験・調べで Explorer・VS Code・ブラウザなど対象でないアプリの窓・プロセスを起動する、数字・英数字だけを打つ入力欄を足す、右クリックなどのメニューの項目を足すときは、答える前に必ずこの skill を呼んで本文を読む。本文には説明文に無い決まりがあり、一般知識では代われない。
+---
+
 # Windows のデスクトップアプリ
 
 適用条件: Win32 の画面 (窓・DPI・IME・GDI・COM) を持つアプリを作る・試験するとき。

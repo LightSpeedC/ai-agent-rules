@@ -71,8 +71,7 @@
 
 # Windows のデスクトップアプリ
 
-@rules/windows-desktop-rules.md
-<!-- Win32 の画面 (窓・DPI・IME・GDI・COM) を持つアプリを作る・試験するときは `rules/windows-desktop-rules.md` を読み、その指示に従うこと。 -->
+<!-- Win32 の画面 (窓・DPI・IME・GDI・COM) を持つアプリを作る・試験するとき、試験・調べで他のアプリを起動するとき、入力欄・メニューの項目を足すときは、Skill ツールで `light-windows-desktop` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-windows-desktop/SKILL.md` を読む。 -->
 
 # テストのルール
 
