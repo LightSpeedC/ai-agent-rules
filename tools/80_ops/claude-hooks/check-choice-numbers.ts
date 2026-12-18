@@ -49,7 +49,7 @@ function listItemFiles(path: string): string[] {
 }
 
 // 使ってよい番号: 予約した番号と、決定に出てくる番号
-function knownNumbers(projectDir: string, uuid: string): Set<string> {
+export function knownNumbers(projectDir: string, uuid: string): Set<string> {
 	const known = new Set<string>();
 	const top = process.env.AI_AGENT_TOOLS_NUMBERS_DIR ?? join(homedir(), '.ai-agent-tools', 'numbers');
 	for (const dir of listDir(top).filter((name) => name.startsWith(`uuid_${uuid}_`))) {

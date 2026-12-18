@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readInput, type HookInput } from './vault.ts';
+import { REPEAT_PREFIX, repeatedRecently } from './repeat-note.ts';
 
 type Input = HookInput & { tool_name?: string; tool_input?: { file_path?: string } };
 
@@ -21,6 +22,6 @@ console.log(JSON.stringify({
 	hookSpecificOutput: {
 		hookEventName: 'PreToolUse',
 		permissionDecision: 'deny',
-		permissionDecisionReason: `この .md は html2md の生成物。正本の ${basename(html)} を直して、html2md で作り直す (共通ルール「HTML→Markdown 変換ルール」)。`,
+		permissionDecisionReason: `${repeatedRecently('generated-md', data.transcript_path) ? `${REPEAT_PREFIX} ` : ''}この .md は html2md の生成物。正本の ${basename(html)} を直して、html2md で作り直す (共通ルール「HTML→Markdown 変換ルール」)。`,
 	},
 }));
