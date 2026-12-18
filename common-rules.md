@@ -31,6 +31,7 @@
 ## 記録と運用
 
 @rules/workflow-record-rules.md
+<!-- 会話の記録が大きくなった・引継ぎを書く、読むときは、Skill ツールで `light-session-handover` を呼び、その指示に従うこと。 -->
 <!-- セッション運用・cron・ルールの更新タイミング等を扱うときは `rules/workflow-record-rules.md` を読み、その指示に従うこと。 -->
 
 ## 言語表記
