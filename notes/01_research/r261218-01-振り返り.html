@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>r261218-01 振り返り</title>
+<style>
+	:root {
+		--navy1: #12224d; --navy2: #2f5fbf; --ink: #1c2330; --ink-soft: #4a5568; --line: #d9dfe8; --code-bg: #f4f6fa;
+		--link: #1a4fa0; --accent: var(--navy1, #12224d); --accent2: var(--navy2, #2f5fbf); --soft: #f2f5fb;
+	}
+	.ch01 { --accent: hsl(280, 78%, 25%); --accent2: hsl(280, 58%, 55%); --soft: hsl(280, 28%, 95%); }
+	.ch02 { --accent: hsl(140, 78%, 25%); --accent2: hsl(140, 58%, 55%); --soft: hsl(140, 28%, 95%); }
+	.ch03 { --accent: hsl(0, 78%, 25%); --accent2: hsl(0, 58%, 55%); --soft: hsl(0, 28%, 95%); }
+	body { margin: 0; background: #ffffff; color: var(--ink, #1c2330); font-size: 15.5px; line-height: 1.85; font-family: sans-serif; }
+	a { color: var(--link, #1a4fa0); background: transparent; }
+	.titlebar { background: #12224d; background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf)); color: #ffffff; padding: 34px 30px 30px; }
+	.titlebar .inner { max-width: 1600px; margin: 0 auto; }
+	.titlebar h1 { font-size: 1.7em; margin: 0 0 6px; color: #ffffff; }
+	.titlebar .lead, .titlebar .date { margin: 4px 0; color: #e6ecf8; background: transparent; }
+	.titlebar code { background: rgba(255,255,255,0.16); color: #fff; border: none; }
+	.wrap { max-width: 1600px; margin: 0 auto; padding: 0 30px; }
+	section { background: #f2f5fb; background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff); color: var(--ink, #1c2330); padding: 4px 26px 26px; margin: 34px 0; border-radius: 8px; }
+	section h1 { background: #12224d; background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf)); color: #ffffff; padding: 14px 20px; margin: 26px 0 20px; border-radius: 8px; font-size: 1.35em; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+	code { background: #f4f6fa; background: var(--code-bg, #f4f6fa); border: 1px solid var(--line, #d9dfe8); color: #17335f; padding: 0 4px; border-radius: 4px; }
+	.tablewrap { overflow-x: auto; }
+	table { border-collapse: collapse; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.08); margin: 10px 0; }
+	th { background: #12224d; background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf)); color: #ffffff; padding: 9px 12px; text-align: left; }
+	td { background: #ffffff; color: var(--ink, #1c2330); padding: 9px 12px; vertical-align: top; border-top: 1px solid var(--line, #d9dfe8); }
+	tr:nth-child(even) td { background: #fafbfe; }
+	td.num { text-align: right; } td.nowrap { white-space: nowrap; }
+	.backlink { display: inline-block; background: #12224d; background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf)); color: #ffffff; text-decoration: none; padding: 4px 12px; border-radius: 6px; }
+	.backlink svg { display: block; }
+	.wrap > .navwrap { margin-top: 18px; }
+	footer { max-width: 1600px; margin: 0 auto; padding: 18px 30px 30px; background: #ffffff; color: var(--ink, #1c2330); }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+	<div class="inner">
+		<h1>r261218-01 振り返り</h1>
+		<p class="lead">前の振り返り (r261111-01) の後の失敗を拾い、ルール・フックと突き合わせる。入力: 本プロジェクトの会話の記録 (11/11 から 12/18 JST)。出力: この調査。計画 p261105-01 の 497-A (破られた規則のフック化) の入力にする。</p>
+		<p class="date">📅 作成: 2026-12-18 / 更新: 2026-12-18</p>
+	</div>
+</div>
+
+<div class="wrap">
+
+<p class="navwrap"><a class="backlink" href="../../README.html" aria-label="トップへ戻る"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L8 2.5 L14 8"/><path d="M3.5 7 V13.5 H12.5 V7"/></svg></a></p>
+
+<section class="ch01" id="ch01">
+<h1>拾った失敗と、防ぐルール・フック</h1>
+<p>会話の記録 (JSONL) 4 本の範囲を、サブエージェント 4 本に分けて読ませた (11/11〜11/19、11/19〜11/30、12/1〜12/13、そして 11/17〜12/18 の別の 3 本)。どの範囲も、全行を読み、JSON の解析に失敗した行は 0 行だった。<strong>数えたのは、フックの拒否の文と、Stop フックの差し戻しの文だけ</strong>で、assistant の文は読んでいない。そのため、フックが止めなかった失敗は入っていない。件数は、同じ応答の中で続けて打った分を含む。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>失敗</th><th>回数</th><th>防ぐルール・フック</th></tr></thead>
+<tbody>
+<tr><td>Bash で <code>cd</code> した</td><td class="num">19</td><td>✅ ある (共通ルール「シェル実行ルール」と、PreToolUse の <code>guard-bash-cd.ts</code>)。止まるが、11/14 から 12/18 まで途切れず出る</td></tr>
+<tr><td>選択肢の番号が <code>issue choice next</code> の予約に無い (Stop フックの差し戻し)</td><td class="num">19</td><td>✅ ある (共通ルール「複数の解決案がある場合の対応」と、Stop の <code>check-choice-numbers.ts</code>)。応答を書いた後に気づく形で、書く前には止まらない</td></tr>
+<tr><td>ツールの前の文が英語だけ (PreToolUse の拒否)</td><td class="num">17</td><td>✅ ある (<code>guard-english-before-tool.ts</code>)。止まった後にまた英語で続く再発がある。課題 i261031-08 ・ i261031-01 が追っている</td></tr>
+<tr><td><code>sed</code> を使った</td><td class="num">10</td><td>✅ ある (<code>guard-bash-sed-awk.ts</code>)</td></tr>
+<tr><td>親のいない見張りのプロセス (<code>tail</code> ・ <code>grep</code>) を残した (Stop フックの差し戻し)</td><td class="num">8</td><td>✅ ある (<code>check-leftover-processes.ts</code>)。事後に気づく形</td></tr>
+<tr><td>引継ぎを、復唱の記録が無いまま消す・進める</td><td class="num">7</td><td>✅ ある (<code>guard-handoff-delete.ts</code>。11/21 に新設)。同じ応答で 2 回続けて打った分を含む</td></tr>
+<tr><td>生成物の <code>.md</code> を直接 Edit した (正本は HTML)</td><td class="num">7</td><td>✅ ある (<code>guard-generated-md.ts</code>)。12/3 ・ 12/18 とも、同じ応答で 2 回続けて打った</td></tr>
+<tr><td>応答が英語で終わった (Stop の「応答は日本語で」の差し戻し)</td><td class="num">5</td><td>✅ ある (<code>require-japanese.ts</code>)。数えたのは 11/11〜11/19 の範囲だけで、他の範囲ではこの差し戻しを数えていない</td></tr>
+<tr><td>失敗した Edit・Write の後に Bash (commit 等) を呼んだ</td><td class="num">5</td><td>✅ ある (<code>guard-commit-after-failed-edit.ts</code>)。5 件とも、直前に上の <code>.md</code> の直接 Edit が失敗していた (うち 1 件は、時刻の並びからの見立て)</td></tr>
+<tr><td>Obsidian の daily への追記漏れ (Stop フックの差し戻し)</td><td class="num">4</td><td>✅ ある (Stop フック)。事後に気づく形</td></tr>
+<tr><td><code>awk</code> を使った</td><td class="num">2</td><td>✅ ある (<code>guard-bash-sed-awk.ts</code>)</td></tr>
+<tr><td>利用者が指摘した「ルールにあるのに」の場面 (commit したときに差分を応答に示していない)</td><td class="num">1</td><td>⚠️ 一部。11/21 に共通ルールへ書き足して直した。フックは無い</td></tr>
+<tr><td>利用者が指摘した、規則の足し先の誤り (ローカルルールへ足したが、共通ルールが正しかった)</td><td class="num">1</td><td>❌ 無い。判断の誤りで、機械では止められない見込み (確かめていない)</td></tr>
+<tr><td><code>git add -A</code> ・ <code>git commit</code> のパス無し ・ 画面の範囲の撮影</td><td class="num">各 1</td><td>✅ ある。11/28 に 1 回ずつ止まったきり、その後は出ていない</td></tr>
+</tbody>
+</table></div>
+<p>利用者が「前にも言った」「また」と叱った場面は、キーワードで探した範囲では 0 件だった。利用者の発言の全文は読んでいないため、0 件とは断定できない。</p>
+</section>
+
+<section class="ch02" id="ch02">
+<h1>読み取れること</h1>
+<p><strong>フックは、止めるが、同じ型の再発を減らしていない。</strong>止まったことは、拒否の文として会話に残るのに、次の機会にまた同じ型を打っている。</p>
+<ul>
+<li><code>cd</code> は、11/14 から 12/18 まで、調べた範囲の全部で出ている。</li>
+<li>選択肢の番号の差し戻しは、フックを作った (11/11) 後も、12/18 まで続いている。</li>
+<li>引継ぎの復唱・<code>.md</code> の直接 Edit・<code>cd</code> は、同じ応答の中で、止められた直後に 2 回続けて打った例がある。拒否の理由を読む前に、同じ操作を繰り返している。</li>
+<li>Stop フックの差し戻し (選択肢の番号・見張りの残り・daily) は、応答を書き終えた後に気づく形のため、書く前には止められない。</li>
+</ul>
+<p>文を足しても効かなかった (r261109-01 の 16-A、11/26 の英語の件) ことは、すでに分かっている。止めるだけの形も、この表では、再発を減らしていない。残る手は、<strong>止めたときの案内を、次の 1 回で直る形にする</strong>ことと、<strong>書く前に、必要な値を差し込む</strong>ことの 2 つに絞れる。</p>
+</section>
+
+<section class="ch03" id="ch03">
+<h1>ルール化の候補</h1>
+<p>2 回以上起きたもの。番号は <code>issue choice next</code> で取った (503〜506)。恒久か暫定かを、案ごとに書く。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>番号</th><th>失敗</th><th>案</th></tr></thead>
+<tbody>
+<tr><td class="nowrap">503-A</td><td><code>cd</code> ・ 引継ぎの復唱 ・ <code>.md</code> の直接 Edit を、同じ応答で続けて打つ</td><td>恒久: 拒否の文を、次の 1 回で直る形にする。<code>cd</code> は、書き直した後のコマンド (<code>git -C &lt;絶対パス&gt; …</code>) を例として出す。<code>.md</code> は、直す先の HTML のファイル名と、<code>html2md</code> を流すことを出す。引継ぎは、先に復唱を応答に書くことを出す。同じ型を、止めた直後にもう一度打ったときは、文を変えて、「理由を読んでから打つ」と出す。拒否の文の中身を変えるだけで、止める条件は変えない</td></tr>
+<tr><td class="nowrap">503-B</td><td>同上</td><td>暫定: 文だけを共通ルールに足す。効かなかった前例があるため、推さない</td></tr>
+<tr><td class="nowrap">504-A</td><td>選択肢の番号が予約に無い (19 回)</td><td>恒久: UserPromptSubmit のフックで、利用者の発言ごとに、次に使える番号を差し込む (<code>issue choice next</code> を打たずに済む値の、すぐ使える番号の範囲を 1 行出す)。書く前に番号が分かるため、事後の差し戻しが要らなくなる。<code>remind-title-color.ts</code> と同じ形。番号を予約する側 (<code>issue choice next</code>) との二重取りを避ける作りが要る (未確認)</td></tr>
+<tr><td class="nowrap">504-B</td><td>同上</td><td>暫定: Stop の差し戻しの文に、直し方 (<code>issue choice next</code> で取り直す) を足す。今も出しているかは、確かめていない</td></tr>
+<tr><td class="nowrap">505-A</td><td>見張りのプロセスを残す (8 回) ・ daily の追記漏れ (4 回)</td><td>恒久: Stop フックは「応答の後」に気づく形のまま、差し戻しの文に、止めるコマンドを具体的に出す。見張りは残っている <code>tail</code> ・ <code>grep</code> を止めるコマンド、daily は書く節と、足す 1 行の見本。件数が少なく、効いているかを数え直してから決める案</td></tr>
+<tr><td class="nowrap">506-A</td><td>ツールの前の文が英語だけ (17 回) ・ 応答が英語で終わった (5 回)</td><td>恒久: 新しい案は足さない。課題 i261031-08 (訳を書いた後も前の英語で止まる) を先に片付け、止まり方が正しくなってから、書く回数が減るかを数える (r261109-01 の 16-A と同じ)</td></tr>
+</tbody>
+</table></div>
+<p>見張りのプロセスの Stop は、11/14 に 3 回、11/19 に 3 回出た後は、12/5 と 12/16 に 1 回ずつで、間隔が空いてきている。daily は 11/15 ・ 11/17 ・ 12/3 ・ 12/13 に出ている。505-A は、急がない。</p>
+<p><code>sed</code> ・ <code>awk</code> ・ <code>git add -A</code> ・ 画面の範囲の撮影・失敗した Edit の後の commit は、止めた後に増えていない (最後の 1 件は 503-A の <code>.md</code> の Edit に連鎖して出る分で、まとめて減る見込み)。この表には挙げない。</p>
+</section>
+
+</div>
+
+<footer>
+	<p class="navwrap"><a class="backlink" href="../../README.html" aria-label="トップへ戻る"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8 L8 2.5 L14 8"/><path d="M3.5 7 V13.5 H12.5 V7"/></svg></a></p>
+</footer>
+
+</body>
+</html>
