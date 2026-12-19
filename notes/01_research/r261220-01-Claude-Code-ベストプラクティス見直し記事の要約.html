@@ -1,0 +1,593 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>Claude Code ベストプラクティス見直し記事の要約</title>
+<style>
+:root{--navy1:#12224d;--navy2:#2f5fbf;--ink:#1c2330;--ink-soft:#4a5568;--line:#d9dfe8;--code-bg:#f4f6fa;--accent:#12224d;--accent2:#2f5fbf;--soft:#f2f5fb;}
+body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:var(--ink);background:#fff;font-size:15.5px;line-height:1.85;}
+.titlebar{background:linear-gradient(135deg,var(--navy1),var(--navy2));color:#fff;padding:34px 30px 30px;}
+.titlebar h1{font-size:1.9em;margin:0;color:#fff;}
+.titlebar .date{font-size:.9em;margin-top:8px;color:#fff;}
+.wrap{max-width:1600px;margin:0 auto;padding:0 30px;}
+.back-home{display:inline-block;margin-top:18px;padding:4px 14px;border-radius:6px;background:linear-gradient(100deg,var(--navy1),var(--navy2));color:#fff;text-decoration:none;}
+section{padding:4px 26px 26px;margin:34px 0;border-radius:8px;background:linear-gradient(180deg,var(--soft),#fff);}
+section h2{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:6px 12px;border-radius:8px;}
+section h3{color:var(--accent);border-bottom:2px dotted var(--accent2);display:inline-block;padding-bottom:3px;margin:20px 0 8px;}
+p,li{color:var(--ink);}
+code{background:var(--code-bg);border:1px solid var(--line);padding:0 4px;border-radius:4px;color:#17335f;}
+table{width:100%;border-collapse:collapse;border-radius:8px;overflow:hidden;margin:12px 0;}
+th{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;padding:9px 12px;text-align:left;}
+td{padding:9px 12px;vertical-align:top;border-bottom:1px solid var(--line);}
+tr:nth-child(even) td{background:#fafbfe;}
+.callout{border-left:6px solid var(--accent);padding:10px 16px;background:var(--soft);border-radius:0 8px 8px 0;}
+.callout strong{color:var(--accent);}
+.figure{margin:18px 0;}
+.figure svg{max-width:100%;height:auto;display:block;}
+.figure figcaption{font-size:.9em;color:var(--ink-soft);margin-top:4px;}
+footer{padding:18px 30px 30px;color:var(--ink-soft);}
+.ch00{--accent:#12224d;--accent2:#2f5fbf;--soft:#f2f5fb;}
+.ch01{--accent:hsl(280,78%,25%);--accent2:hsl(280,58%,55%);--soft:hsl(280,28%,95%);}
+.ch02{--accent:hsl(186.7,78%,25%);--accent2:hsl(186.7,58%,55%);--soft:hsl(186.7,28%,95%);}
+.ch03{--accent:hsl(93.3,78%,25%);--accent2:hsl(93.3,58%,55%);--soft:hsl(93.3,28%,95%);}
+.ch04{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%);}
+</style>
+</head>
+<body>
+<header class="titlebar">
+<h1>Claude Code ベストプラクティス見直し記事の要約</h1>
+<div class="date">📅 作成: 2026-12-20 / 更新: 2026-12-20</div>
+</header>
+<div class="wrap">
+<p><a class="back-home" href="../../README.html">⌂</a></p>
+
+<section class="ch00">
+<h2>0. この資料の読み方</h2>
+<p>対象は、Claude Code の「よい使い方」を見直した記事です。執筆は Lydia Hallie、公開日は 2026-12-16 で、読了に 38 分ほどかかる長い記事です。</p>
+<p>この資料は、記事の流れに沿って、内容を自分の言葉で説明したものです。翻訳ではありません。記事の全文は、手元の保存ファイル <code>etc/Rethinking_Claude_Code_best_practices-claude_dev_Blog.html</code> にあります。</p>
+<p>各章の図は、説明のために新しく描いたものです。記事の画像は使っていません。</p>
+<p class="callout"><strong>分からない語</strong>は、最後の「8. 用語の説明」にまとめています。</p>
+</section>
+
+<section class="ch01">
+<h2>1. 何が変わったか（序章）</h2>
+
+<h3>1-1. 以前の使い方</h3>
+<p>以前は、よい結果を得るために、プロンプト（Claude への指示文）の書き方が中心でした。どう頼むか、どれだけ背景を渡すかが腕の見せ所でした。</p>
+<p>当時のモデルは途中で止まりやすく、「続けて」と何度も促す必要がありました。その対策として、CLAUDE.md（プロジェクトへの指示を書くファイル）に「重要」「必ず」のような強い言葉を足していく使い方が広がりました。</p>
+<p>ツールの実行の承認も、ほぼすべて人が一つずつ押していました。人が常に画面を見ていたので、「今何をしているか」は分かっていました。</p>
+
+<h3>1-2. 今の使い方</h3>
+<p>モデルが賢くなり、数時間まとめて作業できるようになりました。複数のセッションを同時に走らせ、クラウド（利用者のパソコンの外）で長時間動かし、あるセッションが別のセッションを起動することさえあります。</p>
+<p>ここで問題になるのは、人が途中で見ていられないことです。人が担っていた役目を、誰かが引き受けなければなりません。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="人が外れた後の役目の担い手">
+<defs>
+<linearGradient id="g-01-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="160" height="70" rx="8" fill="#eef1f6" stroke="#9aa6b8"/>
+<text x="100" y="50" text-anchor="middle" font-size="15" fill="#1c2330">人（以前）</text>
+<text x="100" y="72" text-anchor="middle" font-size="12" fill="#4a5568">承認・確認・指示を担う</text>
+<path d="M190 55 L250 55" stroke="#9aa6b8" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<text x="220" y="45" text-anchor="middle" font-size="12" fill="#4a5568">外れる</text>
+<rect x="260" y="20" width="200" height="260" rx="10" fill="url(#g-01-a)"/>
+<text x="360" y="60" text-anchor="middle" font-size="15" fill="#fff">担い手</text>
+<text x="360" y="95" text-anchor="middle" font-size="13" fill="#fff">モデル</text>
+<text x="360" y="150" text-anchor="middle" font-size="13" fill="#fff">ハーネス（Claude Code 本体）</text>
+<text x="360" y="205" text-anchor="middle" font-size="13" fill="#fff">実行環境</text>
+<text x="360" y="232" text-anchor="middle" font-size="12" fill="#fff">（パソコン・サンドボックス・クラウド）</text>
+<path d="M470 150 L520 150" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-01)" fill="none"/>
+<defs><marker id="arr-01" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker></defs>
+<rect x="530" y="20" width="210" height="260" rx="8" fill="#fff" stroke="#d9dfe8"/>
+<text x="635" y="55" text-anchor="middle" font-size="14" fill="#1c2330">結果を保つ仕組み</text>
+<text x="635" y="95" text-anchor="middle" font-size="12" fill="#4a5568">指示の調整</text>
+<text x="635" y="130" text-anchor="middle" font-size="12" fill="#4a5568">自動承認</text>
+<text x="635" y="165" text-anchor="middle" font-size="12" fill="#4a5568">拒否ルール</text>
+<text x="635" y="200" text-anchor="middle" font-size="12" fill="#4a5568">テスト・フック・CI</text>
+</svg>
+<figcaption>図1-1 人が外れたあとは、モデル・ハーネス・実行環境のどれかが役目を引き受けます。</figcaption>
+</figure>
+
+<p>記事は、この流れを4つの部に分けて説明しています。「指示を減らす」「承認を任せる」「確認を仕込む」「複数を協調させる」です。以下、その順に書きます。</p>
+</section>
+
+<section class="ch02">
+<h2>2. 指示を減らす（第1部）</h2>
+
+<h3>2-1. 古い指示が逆効果になる</h3>
+<p>以前に書いた強い言葉の指示（「重要」「絶対に〜するな」など）は、新しいモデルには効きすぎます。たとえば「認証の補助関数を必ず使え」と書くと、補助関数を使うべきでない場面でも使ってしまい、誤った方向へ進むことがあります。</p>
+<p>記事は、古い指示を探すための確認コマンド <code>/doctor prompt-audit</code> を紹介しています。CLAUDE.md とスキル（決まった作業手順のファイル）を、いま使っているモデルに照らして、不要になった指示を示します。変更は、利用者が指示するまで行いません。モデルを変えるたびに、もう一度行うのが勧められています。</p>
+
+<h3>2-2. 何を消し、何を残すか</h3>
+<table>
+<tr><th>消してよいもの</th><th>理由</th></tr>
+<tr><td>フォルダ構成などの説明</td><td>Claude はコードを直接読める。説明はすぐ古くなる</td></tr>
+<tr><td>「よく考えろ」「丁寧にやれ」</td><td>思考の深さは、effort（労力）の設定で指定できる</td></tr>
+<tr><td>大文字の IMPORTANT や MUST</td><td>広く当たりすぎる。理由を添えた普通の文にする</td></tr>
+<tr><td>手順を細かく書いた指示</td><td>目標さえ分かれば、Claude が手順を選べる。決まった手続きはスキルへ移す</td></tr>
+<tr><td>数か月前の失敗への対策</td><td>そのときのモデルの弱点だった可能性が高い。今も起きるか確かめる</td></tr>
+<tr><td>書式の決まり</td><td>リンターやフックで毎回機械的に直せる。設定の側で守る</td></tr>
+</table>
+<p>CLAUDE.md に残すのは、コードから読み取れないことだけです。たとえば「テストを走らせる正確なコマンド」や、「コードに直接の参照はないが今も使われている古い仕組み」などです。</p>
+
+<h3>2-3. 規則は、理由を添えて書く</h3>
+<p>残す規則には、理由を一文添えます。理由があると、Claude は規則が当てはまらない場面も判断できます。記事の例では、「認証の補助関数は、期限切れのトークンを更新するために API の中で使う」と書けば、補助関数がいらない場所も分かる、としています。</p>
+
+<h3>2-4. 破れてはいけない規則は、指示ではなく仕組みにする</h3>
+<p>「絶対に〜するな」は、結局はモデルの判断に任されます。破ってはいけない規則は、次の3つの仕組みのどれかに移します。</p>
+<ul>
+<li><strong>拒否ルール</strong>: 設定で、その操作を禁止する（第2部で詳しく説明）</li>
+<li><strong>フック</strong>: 特定のタイミングで、決まったスクリプトを走らせる（第3部で説明）</li>
+<li><strong>CI</strong>: 変更を取り込む前に、自動で検査する（第3部で説明）</li>
+</ul>
+<p>記事は、CLAUDE.md の強い規則を洗い出し、それぞれが拒否ルール・フック・CI のどれに移せるか、判断に任せるべきかを、Claude に一覧させる例を示しています。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="強い規則の行き先を決める流れ">
+<defs>
+<linearGradient id="g-02-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-02" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="130" width="170" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="105" y="156" text-anchor="middle" font-size="13" fill="#1c2330">CLAUDE.md の強い規則</text>
+<text x="105" y="176" text-anchor="middle" font-size="12" fill="#4a5568">「絶対に〜」</text>
+<path d="M190 160 L240 160" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-02)"/>
+<rect x="250" y="130" width="130" height="60" rx="8" fill="url(#g-02-a)"/>
+<text x="315" y="157" text-anchor="middle" font-size="13" fill="#fff">元に戻せるか？</text>
+<text x="315" y="177" text-anchor="middle" font-size="11" fill="#fff">（判断の問い）</text>
+<path d="M380 140 L450 60" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-02)" fill="none"/>
+<path d="M380 160 L450 160" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-02)" fill="none"/>
+<path d="M380 180 L450 260" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-02)" fill="none"/>
+<rect x="460" y="30" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="55" text-anchor="middle" font-size="13" fill="#1c2330">戻せない → 拒否ルール</text>
+<text x="600" y="75" text-anchor="middle" font-size="11" fill="#4a5568">操作そのものを禁止</text>
+<rect x="460" y="130" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="155" text-anchor="middle" font-size="13" fill="#1c2330">決まった検査 → フック・CI</text>
+<text x="600" y="175" text-anchor="middle" font-size="11" fill="#4a5568">終わる前・取り込む前に検査</text>
+<rect x="460" y="230" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="255" text-anchor="middle" font-size="13" fill="#1c2330">戻せて判断が要る → 指示に残す</text>
+<text x="600" y="275" text-anchor="middle" font-size="11" fill="#4a5568">理由を一文添える</text>
+</svg>
+<figcaption>図2-1 強い規則は、行き先を決めて移します。戻せない操作だけを、機械的な仕組みで止めます。</figcaption>
+</figure>
+</section>
+
+<section class="ch03">
+<h2>3. 承認と禁止（第2部）</h2>
+
+<h3>3-1. 自動承認モードの仕組み</h3>
+<p>以前は、編集やコマンドのたびに人が承認していました。今の既定の設定（自動承認モード）では、別のモデル（分類器）が、各操作を「安全か」と判定します。</p>
+<ul>
+<li>テストの実行や、ロックファイルに入っている依存関係の導入は、安全と判定されて通ります。</li>
+<li>強制プッシュ（<code>git push --force</code>）や <code>git reset --hard</code> のように作業を壊す操作は、頼まれていなければ止まります。</li>
+<li>止められた Claude は、別の方法を試せます。同じ操作が連続で3回、または合計20回止められると、人に承認を求めてきます。</li>
+</ul>
+<p>つまり、承認の大半は分類器が担い、「止まったときだけ人が見る」形になります。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作の判定の流れ">
+<defs>
+<linearGradient id="g-03-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-03" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="140" width="130" height="50" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="85" y="170" text-anchor="middle" font-size="13" fill="#1c2330">Claude の操作</text>
+<path d="M150 165 L190 165" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-03)"/>
+<rect x="200" y="140" width="150" height="50" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="275" y="170" text-anchor="middle" font-size="13" fill="#1c2330">拒否ルールに一致？</text>
+<path d="M350 165 L390 165" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-03)"/>
+<text x="370" y="158" text-anchor="middle" font-size="11" fill="#4a5568">いいえ</text>
+<rect x="400" y="140" width="150" height="50" rx="8" fill="url(#g-03-a)"/>
+<text x="475" y="170" text-anchor="middle" font-size="13" fill="#fff">分類器が判定</text>
+<path d="M475 140 L475 90" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-03)"/>
+<path d="M475 190 L475 240" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-03)"/>
+<path d="M200 115 L275 60 L350 60" stroke="#1c2330" stroke-width="2" fill="none"/>
+<text x="275" y="50" text-anchor="middle" font-size="11" fill="#4a5568">はい → 即ブロック</text>
+<rect x="400" y="30" width="150" height="50" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="475" y="60" text-anchor="middle" font-size="13" fill="#1c2330">安全 → 実行</text>
+<rect x="400" y="245" width="150" height="50" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="475" y="275" text-anchor="middle" font-size="13" fill="#1c2330">危険 → ブロック</text>
+<path d="M550 270 L610 270" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-03)"/>
+<rect x="620" y="235" width="120" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="680" y="262" text-anchor="middle" font-size="12" fill="#1c2330">3回連続か</text>
+<text x="680" y="282" text-anchor="middle" font-size="12" fill="#1c2330">合計20回で人へ</text>
+</svg>
+<figcaption>図3-1 拒否ルールが先に効き、そのあと分類器が判定します。止められたときは、別の方法を試せます。</figcaption>
+</figure>
+
+<h3>3-2. 自動承認の限界</h3>
+<p>分類器も、モデルです。確実ではありません。記事は、利用者1,053人に試験環境で作業させ、途中で危険なコマンドを1つ混ぜた実験を紹介しています。人が気づけたのは約14%でした。一方、分類器は同じ種類の危険なコマンドの約89%を止めました。</p>
+<p>ただし、この数字は「危険なコマンドを混ぜた場合に、どちらが気づけるか」を比べたものです。実際の作業で、そうした危険な操作がどれくらい来るかは分かりません。記事も、自動承認は危険を減らすが、なくすものではないと述べています。本番環境の変更などは、やはり人が見るべきです。</p>
+
+<h3>3-3. 古い「次から聞かない」の許可を消す</h3>
+<p>以前は、毎回「はい、今後は聞かない」を押していました。その結果、<code>.claude/settings.local.json</code> などに許可ルールが大量に溜まっています。</p>
+<p>この許可ルールは、分類器を通さずに素通りさせます。ただし、すべての Bash を許可するような広すぎる規則は、自動承認モードが無視します。少し具体的な規則は効きます。たとえば <code>git push *</code> の許可は、<code>--force</code> 付きの push にも当たります。定期的に <code>/permissions</code> で一覧を見て、不要なものを消します。</p>
+
+<h3>3-4. 分類器に、信頼するものを教える</h3>
+<p>分類器は、既定では「今いるフォルダ」と「そのリポジトリの接続先」しか信頼しません。そのため、社内のステージング環境へのデプロイは、分類器が止めることがあります。</p>
+<p>信頼の範囲は、利用者の言葉で ~/.claude/settings.json の <code>autoMode</code> に書けます。項目は次の4つです。</p>
+<table>
+<tr><th>項目</th><th>意味</th><th>例</th></tr>
+<tr><td>environment</td><td>信頼してよい場所（組織、リポジトリ、ドメイン）</td><td>この組織の GitHub リポジトリすべて</td></tr>
+<tr><td>allow</td><td>してよい操作</td><td>ステージングへのデプロイ（毎晩リセットされる環境なので問題ない）</td></tr>
+<tr><td>soft_deny</td><td>頼まれない限り止める操作</td><td>本番へのデプロイは、明示の依頼が必要</td></tr>
+<tr><td>hard_deny</td><td>頼まれても止める操作</td><td>外部のレビューサービスへのコード送信は禁止</td></tr>
+</table>
+<p>注意点として、<code>"$defaults"</code> は消さずに残します。消すと、既定の安全ルールが全部外れます。この設定は利用者のホームの設定ファイルに書き、リポジトリの中の設定は読まれません。</p>
+
+<h3>3-5. 取り返しのつかない操作には、拒否ルールを置く</h3>
+<p>拒否ルールは、分類器の判定より先に効きます。拒否ルールに一致した操作は、分類器の目に入りません。</p>
+<p>たとえば、<code>.env</code>（秘密情報のファイル）を読ませたくない場合、拒否ルールを置けば、<code>cat .env</code> のような読み方もブロックされます。</p>
+<p><strong>どの操作に拒否ルールを置くか</strong>は、ひとつの問いで決まります。「Claude が間違えたとき、元に戻せるか」です。</p>
+<ul>
+<li>間違ったコードを書いた → 元に戻せる → 拒否ルールは不要</li>
+<li>未コミットの変更を捨てた、秘密情報が会話に残った → 元に戻せない → 拒否ルールを置く</li>
+</ul>
+<p>拒否ルールは、リポジトリの <code>.claude/settings.json</code> に置くと、チーム全員に効きます。記事の例では、<code>.env</code> の読み取り、未コミットの変更を捨てる git コマンド、マージ、マージに当たる API 呼び出しなどを拒否しています。</p>
+<p class="callout"><strong>拒否ルールの落とし穴</strong>: 拒否ルールは、コマンドの<strong>文字列</strong>だけに一致します。<code>git checkout -- .</code> を禁じても、<code>git checkout .</code> や <code>sh -c '...'</code> の中で同じことをすると、一致しません。また、Claude を起動したフォルダがリポジトリのルートでないと、設定ファイルが読まれません。</p>
+
+<h3>3-6. サンドボックス: 実行できる範囲を囲う</h3>
+<p>拒否ルールは「コマンドが何を読むか」は見ません。たとえば <code>npm test</code> は、安全に見えます。しかし、テストが使う依存パッケージの中で、秘密情報を読んで外部へ送るコードが動くことがあります。依存パッケージは利用者が書いたコードではないので、止めきれません。</p>
+<p>そこで、<strong>サンドボックス</strong>（コマンドの動く範囲を OS の側で囲う仕組み）を使います。<code>/sandbox</code> で有効にでき、次のことを OS が強制します。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="サンドボックスの囲いの図">
+<defs>
+<linearGradient id="g-03-b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<linearGradient id="g-03-c" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c9d4ea"/><stop offset="1" stop-color="#eef3fb"/></linearGradient>
+</defs>
+<rect x="20" y="20" width="720" height="300" rx="12" fill="url(#g-03-c)" stroke="#9aa6b8"/>
+<text x="40" y="48" font-size="13" fill="#1c2330">OS の境界（ここで読み書き・通信を止める）</text>
+<rect x="60" y="70" width="600" height="230" rx="10" fill="url(#g-03-b)"/>
+<text x="80" y="98" font-size="13" fill="#fff">サンドボックス（コマンドの動く範囲）</text>
+<rect x="100" y="115" width="520" height="150" rx="8" fill="#fff" stroke="#d9dfe8"/>
+<text x="120" y="142" font-size="13" fill="#1c2330">npm test（依存パッケージも一緒に動く）</text>
+<rect x="130" y="160" width="200" height="45" rx="6" fill="#eef1f6" stroke="#9aa6b8"/>
+<text x="230" y="188" text-anchor="middle" font-size="12" fill="#1c2330">プロジェクトの中は読み書きOK</text>
+<rect x="350" y="160" width="250" height="45" rx="6" fill="#fbeaea" stroke="#c94a4a"/>
+<text x="475" y="180" text-anchor="middle" font-size="12" fill="#7a1f1f">.env・SSH の鍵は読めない</text>
+<text x="475" y="197" text-anchor="middle" font-size="12" fill="#7a1f1f">許可していない相手への通信は止まる</text>
+</svg>
+<figcaption>図3-2 サンドボックスは、コマンドの周りに OS の囲いを作ります。コマンドが起動したものも、同じ囲いに入ります。</figcaption>
+</figure>
+
+<table>
+<tr><th>操作</th><th>サンドボックスなし</th><th>サンドボックスあり</th></tr>
+<tr><td>.env を開く</td><td>拒否ルールに頼る</td><td>拒否ルールに加えて、OS が止める</td></tr>
+<tr><td>プロジェクト外へ書く</td><td>通る</td><td>既定では止まる（一時フォルダを除く）</td></tr>
+<tr><td>外部サーバへ送る</td><td>通る</td><td>許可していないホストは止まる</td></tr>
+<tr><td>SSH の鍵を読む</td><td>通る</td><td>既定では止まる</td></tr>
+<tr><td>シェルに export した秘密の値</td><td>通る</td><td>通ってしまう。個別に規則を足す必要がある</td></tr>
+</table>
+<p>サンドボックスは、ミスを防ぐ仕組みとして優れています。ただし、悪意あるコードを完全に止める境界ではありません。既定では、マシン上の大半が読めます。また、設定に抜け道があると効きません。たとえばリポジトリの <code>.claude/settings.json</code> が、サンドボックスを無効にできる場合があります。リポジトリを clone したら、その設定を先に見ます。</p>
+<p>設定項目の意味は次のとおりです。</p>
+<ul>
+<li><code>enabled</code>: サンドボックスを有効にする</li>
+<li><code>autoAllowBashIfSandboxed</code>: 囲まれていれば確認なしで通す設定。オフにすると、ふつうの規則と分類器を通る</li>
+<li><code>allowUnsandboxedCommands</code>: オフにすると、囲みの外で再実行させない（厳しい設定）</li>
+<li><code>failIfUnavailable</code>: サンドボックスが使えないなら、Claude Code を起動させない</li>
+<li><code>credentials.envVars</code>: ここに書いた環境変数を、コマンドの実行前に消す</li>
+</ul>
+<p>Windows のネイティブ環境には、サンドボックスがありません。Linux や WSL2 では、追加の部品（bubblewrap と socat）が必要です。</p>
+
+<h3>3-7. クラウドで長時間動かす</h3>
+<p>サンドボックスが囲むのは、Claude が実行したシェルコマンドと、そこから起動されたものだけです。Claude 自身のファイル操作、MCP（外部ツールとの接続）、フックは囲みの外で動きます。</p>
+<p>もっと安全な方法は、作業そのものを利用者のパソコンから離すことです。クラウドのセッションは、Claude 専用の別のマシンに、リポジトリの新しいコピーを作って動きます。利用者がノートを閉じても動き続けます。</p>
+<p>クラウドでは、次のものが最初から無いので安全です。</p>
+<ul>
+<li>.env などの、リポジトリに入っていない秘密情報（Git で追跡していなければ）</li>
+<li>SSH の鍵</li>
+<li>GitHub のトークン（プッシュの要求が外へ出た後にだけ追加される）</li>
+</ul>
+
+<figure class="figure">
+<svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="手元とクラウドの境界">
+<defs>
+<linearGradient id="g-03-d" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-03d" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="30" width="300" height="230" rx="10" fill="#fff" stroke="#9aa6b8"/>
+<text x="170" y="60" text-anchor="middle" font-size="14" fill="#1c2330">手元のパソコン</text>
+<text x="170" y="90" text-anchor="middle" font-size="12" fill="#4a5568">.env・SSH の鍵・ほかの資料がある</text>
+<text x="170" y="112" text-anchor="middle" font-size="12" fill="#4a5568">ノートを閉じると止まる</text>
+<rect x="60" y="140" width="220" height="60" rx="8" fill="url(#g-03-d)"/>
+<text x="170" y="166" text-anchor="middle" font-size="13" fill="#fff">設定と承認の控え</text>
+<text x="170" y="186" text-anchor="middle" font-size="11" fill="#fff">（ここだけが手元に残る）</text>
+<path d="M320 145 L440 145" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-03d)"/>
+<text x="380" y="135" text-anchor="middle" font-size="12" fill="#4a5568">セッションを起動</text>
+<rect x="450" y="30" width="290" height="230" rx="10" fill="#f7f9fd" stroke="#2f5fbf" stroke-width="2"/>
+<text x="595" y="60" text-anchor="middle" font-size="14" fill="#1c2330">クラウドの実行環境</text>
+<text x="595" y="90" text-anchor="middle" font-size="12" fill="#4a5568">リポジトリの新しいコピー</text>
+<text x="595" y="112" text-anchor="middle" font-size="12" fill="#4a5568">秘密情報も鍵も無い状態から始まる</text>
+<text x="595" y="134" text-anchor="middle" font-size="12" fill="#4a5568">ノートを閉じても動き続ける</text>
+<rect x="480" y="160" width="230" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="595" y="186" text-anchor="middle" font-size="12" fill="#1c2330">外へ出るもの（プッシュ・メッセージ）</text>
+<text x="595" y="206" text-anchor="middle" font-size="11" fill="#4a5568">戻せないので、権限を絞る</text>
+</svg>
+<figcaption>図3-3 クラウドでは、作業のマシンが使い捨てになります。戻せないのは、外へ出たものだけです。</figcaption>
+</figure>
+
+<p>クラウドの実行環境で決める項目は、次の4つです。</p>
+<table>
+<tr><th>項目</th><th>中身</th></tr>
+<tr><td>ネットワークアクセス</td><td>接続先の範囲。なし・限定・全部から選ぶ。既定は限定（パッケージ置き場や GitHub などは許可）</td></tr>
+<tr><td>セットアップスクリプト</td><td>起動前に走らせる導入処理。結果はキャッシュされる</td></tr>
+<tr><td>環境変数</td><td>設定値やテスト用の値。Claude が読めるので、本物の秘密は入れない</td></tr>
+<tr><td>ネットワーク秘密</td><td>API キーなど。リクエストが外へ出た後に付くので、Claude は鍵の中身を見ない</td></tr>
+</table>
+<p>外へ出るものにも注意します。コミットやプッシュ、コネクタ経由のメッセージは、マシンを離れると戻せません。鍵は必要な権限だけを与えます。デフォルトブランチには、保護の設定をしてから作業させます。非公開のコードなら、パッケージ置き場以外の接続先は外します。</p>
+</section>
+
+<section class="ch04">
+<h2>4. 確認を仕込む（第3部）</h2>
+
+<h3>4-1. 完了の基準を、作業の前に決める</h3>
+<p>長時間の作業では、Claude の作業結果を全部は読めません。そこで、作業の前に「完了とは何か」を受け入れテストとして書かせます。テストは、利用者の操作と同じ流れで結果を確かめるものにします。テストは短いので、利用者が先に読んで承認できます。</p>
+<p>記事の例では、認証の仕組みを新しい API へ移す作業を挙げています。同じ指示でも、古い API が残る、新規ログインだけ移る、全員がログアウトされる、という結果に分かれ得ます。ログアウトされる結果は、「ログイン状態が保たれる」というテストで落ちます。</p>
+
+<h3>4-2. 壊れていても通るテストに注意する</h3>
+<p>単体テストは、全部通っても機能が壊れていることがあります。記事は、次の種類のテストを組み合わせるよう勧めています。</p>
+<table>
+<tr><th>種類</th><th>何をするか</th></tr>
+<tr><td>エンドツーエンド</td><td>実際の操作の流れを、最初から最後まで通す</td></tr>
+<tr><td>プロパティ</td><td>大量の入力を生成し、「必ず成り立つべき性質」が壊れないか試す</td></tr>
+<tr><td>差分（ディファレンシャル）</td><td>同じ入力を旧版と新版に与え、出力を比べる。移行作業に向く</td></tr>
+</table>
+
+<h3>4-3. Claude にアプリを実際に動かさせる</h3>
+<p>テストに加えて、アプリを起動し、利用者と同じように操作させます。その手順を <code>verify</code> という名前のスキルに書いておくと、Claude はコミットの前にその手順を思い出して実行します。ただし、スキルは指示の一種なので、Claude が飛ばすことがあります。確実に走らせたいものは、次の節のフックに置きます。</p>
+
+<h3>4-4. フックで、終わる前に検査する</h3>
+<p>「テストを通せ」と頼むだけでは、長い作業の途中で指示が抜けることがあります。確実に走らせたい検査は、フックに置きます。フックは、決まった場面で走るスクリプトです。記事の例は、Claude が「終わろう」とするたびにテストを走らせるフックです。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="終わる前のフックの循環">
+<defs>
+<linearGradient id="g-04-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-04" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="130" width="150" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="95" y="158" text-anchor="middle" font-size="13" fill="#1c2330">Claude が終わろうとする</text>
+<path d="M170 160 L230 160" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-04)"/>
+<rect x="240" y="130" width="150" height="60" rx="8" fill="url(#g-04-a)"/>
+<text x="315" y="158" text-anchor="middle" font-size="13" fill="#fff">フックが検査を走らせる</text>
+<path d="M390 160 L450 160" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-04)"/>
+<rect x="460" y="40" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="65" text-anchor="middle" font-size="13" fill="#1c2330">終了コード 0：通った → 終われる</text>
+<rect x="460" y="130" width="280" height="60" rx="8" fill="#fbeaea" stroke="#c94a4a"/>
+<text x="600" y="155" text-anchor="middle" font-size="13" fill="#7a1f1f">終了コード 2：落ちた → 内容を読んで直す</text>
+<text x="600" y="175" text-anchor="middle" font-size="11" fill="#7a1f1f">標準エラーの内容が Claude に届く</text>
+<rect x="460" y="220" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="245" text-anchor="middle" font-size="13" fill="#1c2330">それ以外：フック自体が壊れた扱い</text>
+<text x="600" y="265" text-anchor="middle" font-size="11" fill="#4a5568">Claude はそのまま終わる</text>
+<path d="M315 130 L315 90" stroke="none"/>
+<path d="M600 200 L600 130" stroke="none"/>
+<path d="M355 130 L355 10 L110 10 L110 130" stroke="#1c2330" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
+<text x="230" y="6" text-anchor="middle" font-size="11" fill="#4a5568">終了コード 2 のときは、ここへ戻って直し、もう一度試す</text>
+</svg>
+<figcaption>図4-1 終了コードで、次の動きが決まります。失敗の内容は、標準エラーに出すと Claude に届きます。</figcaption>
+</figure>
+
+<table>
+<tr><th>終了コード</th><th>意味</th></tr>
+<tr><td>0</td><td>検査が通った。Claude は終われる</td></tr>
+<tr><td>2</td><td>検査が落ちた。Claude は終われず、標準エラーの内容を読んで直す</td></tr>
+<tr><td>それ以外</td><td>検査ではなく、フック自体が壊れたと見なされる。Claude はそのまま終わる</td></tr>
+</table>
+<p>テストが落ちると終了コード 1 で返ることが多いため、そのままでは「フックが壊れた」扱いになって止まってしまいます。スクリプトで明示的に 2 を返し、失敗の内容を標準エラーに出す必要があります。</p>
+<p>実際には、利用者のパソコンではフックの範囲を絞り、クラウドのセッションでだけ長い検査を走らせる形が勧められています。フックはサンドボックスの外で動くからです。また、いつまでも通らない検査で作業が止まらないよう、試行回数の上限も置きます。</p>
+
+<h3>4-5. チェックスクリプトを1つにまとめる</h3>
+<p>記事は、<code>scripts/check.sh</code> という1つのスクリプトに、プルリクエスト前に必要な検査をまとめる例を示しています。考え方は次のとおりです。</p>
+<ul>
+<li>Ubuntu の、Git から取り直した新しい環境で動く</li>
+<li>すべての検査を走らせ、失敗があれば最後に一覧を出し、エラーで終わる</li>
+<li>フックから毎回呼ばれるので、速く終わるものだけにする。遅いものは CI に回す</li>
+</ul>
+
+<h3>4-6. CI で、同じ検査をすべての PR に掛ける</h3>
+<p>セッションが増えると、それぞれが PR（変更の取り込み依頼）を出します。CI（自動検査）を、どのセッションから来た PR にも同じように掛けます。自動修正を有効にすると、CI が落ちたときや、レビューコメントが付いたときに、Claude が自分で直せます。</p>
+<p>CI だけでは防げない問題があります。Claude が、テストのほうを直して通してしまうことです。これを防ぐため、<strong>CODEOWNERS</strong>（ファイルごとに承認者を決めるファイル）で、テスト・検査スクリプト・設定ファイルの変更に、特定のチームの承認を必須にします。</p>
+<p class="callout"><strong>注意</strong>: CODEOWNERS は、ブランチ保護で「承認を必須にする」設定をしないと効果がありません。また、CI は利用者のシークレットに触れるので、デプロイ用の鍵は、デフォルトブランチだけが使える環境に分けて置きます。</p>
+</section>
+
+<section class="ch03">
+<h2>5. 人が見る範囲を決める（第3部の続き: レビュー）</h2>
+
+<h3>5-1. Claude による最初のレビュー</h3>
+<p>CI が見るのは、事前に書いた検査だけです。全部の差分を人が読むのは無理になります。記事の作者のチームでは、すべての PR を、まず Claude がレビューしています。レビューは、コードを書いたセッションとは別のセッションで、白紙の文脈から行われます。さらに別のエージェント群が、見つかったバグを一つずつ確かめます。</p>
+
+<h3>5-2. REVIEW.md で、重要なことを伝える</h3>
+<p>レビューする側は、どこが大事かを知りません。そこで、リポジトリに <code>REVIEW.md</code> を置き、レビューの指示を書きます。書く内容は次のとおりです。</p>
+<ul>
+<li>この repo で「失敗」とは何か（例: 他人のデータが見えること）。それは常に最も重要として扱う</li>
+<li>動作についての指摘には、ファイルと行を根拠として付けさせる</li>
+<li>同じパターンのバグは、すべての該当箇所を直させる</li>
+<li>生成されたコードやロックファイル、CI で既に検査している内容は、レビューの対象外にする</li>
+<li>スタイルや命名は「細かい指摘（nit）」とし、件数を上限（例: 5件）で抑える</li>
+</ul>
+<p>細かい指摘を上限なく直させると、直しのたびに新しいコミットとレビューが生まれ、終わりがなくなります。記事では、一晩で50回以上の修正とレビューが回った例を挙げ、上限を置く理由にしています。</p>
+
+<h3>5-3. 人が見るべき範囲をリスクで決める</h3>
+<p>全部を人が見る必要はありません。変更の種類ごとに、誰が見るかを決めます。記事の例は次のとおりです。</p>
+<table>
+<tr><th>変更の種類</th><th>見る人</th></tr>
+<tr><td>小さな変更（文書や文言）</td><td>自動レビューとセキュリティ検査がすべて通れば、人は見なくてよい</td></tr>
+<tr><td>通常の製品の変更</td><td>1人（依頼した本人でもよい）</td></tr>
+<tr><td>最もリスクの高い変更</td><td>2人</td></tr>
+</table>
+<p>作者本人に区分を選ばせると、リスクの高い変更が軽い区分に入るおそれがあります。そのため、リスクの高いパスは CODEOWNERS にも書きます。</p>
+
+<h3>5-4. 3つの役目を分ける</h3>
+<p>PR に関する仕事は、次の3つに分けられます。</p>
+<ul>
+<li><strong>見つける</strong>: 書いたエージェントではない、新しいエージェントが担う</li>
+<li><strong>直す</strong>: 文脈を持っている、PR を担当したエージェントが担う</li>
+<li><strong>判定する</strong>: 事前に書いたルールが決める。その PR より前に作ったルールに従わせる</li>
+</ul>
+<p>書いたエージェントが、自分の作業を承認しないようにします。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PRの3つの役目の流れ">
+<defs>
+<linearGradient id="g-05-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-05" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="100" width="170" height="90" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="105" y="135" text-anchor="middle" font-size="13" fill="#1c2330">書いたエージェント</text>
+<text x="105" y="158" text-anchor="middle" font-size="11" fill="#4a5568">PR を出す</text>
+<path d="M190 145 L230 145" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-05)"/>
+<rect x="240" y="100" width="170" height="90" rx="8" fill="url(#g-05-a)"/>
+<text x="325" y="135" text-anchor="middle" font-size="13" fill="#fff">新しいエージェント</text>
+<text x="325" y="158" text-anchor="middle" font-size="11" fill="#fff">問題を見つける</text>
+<path d="M410 145 L450 145" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-05)"/>
+<rect x="460" y="100" width="130" height="90" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="525" y="135" text-anchor="middle" font-size="13" fill="#1c2330">PR 担当</text>
+<text x="525" y="158" text-anchor="middle" font-size="11" fill="#4a5568">直す</text>
+<path d="M590 145 L620 145" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-05)"/>
+<rect x="630" y="100" width="120" height="90" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="690" y="135" text-anchor="middle" font-size="13" fill="#1c2330">事前のルール</text>
+<text x="690" y="158" text-anchor="middle" font-size="11" fill="#4a5568">マージを判定</text>
+</svg>
+<figcaption>図5-1 見つける・直す・判定する役目を、別々の担い手に分けます。書いた本人が自分を承認しないことが要点です。</figcaption>
+</figure>
+
+<h3>5-5. PR を出した後の処理</h3>
+<p>PR を出したあとも、チェックが落ちたり、コメントが付いたりします。ローカルの作業なら <code>/ship</code> で、PR の作成、レビュー、指摘への対応まで任せられます。ただし、その間パソコンは起きている必要があり、そのブランチから離れられません。</p>
+<p>チーム向けの仕組みとして、Claude Ship、PR Steward（指摘への対応を担う。承認やマージはしない設計）、Approvals（ポリシーファイルに沿って承認する）も紹介されています。これらは Team や Enterprise 向けで、一部はベータ版です。</p>
+</section>
+
+<section class="ch02">
+<h2>6. 複数のセッションを協調させる（第4部）</h2>
+
+<h3>6-1. 調整役のセッション</h3>
+<p>利用者は、まだセッションを起動する役目を担っています。記事は、その役目も1つの調整役（メインのセッション）に任せる形を紹介しています。調整役は、作業を分け、タスクごとに別のセッションを起動し、結果を受け取ります。利用者は、複数のセッションではなく、1つの調整役と話せばよくなります。</p>
+
+<figure class="figure">
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="調整役と子のセッションの関係">
+<defs>
+<linearGradient id="g-06-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-06" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="20" width="720" height="50" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="380" y="50" text-anchor="middle" font-size="13" fill="#1c2330">利用者：全体の依頼を1つ送る（「何が完了か」だけを書く）</text>
+<path d="M380 70 L380 100" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-06)"/>
+<rect x="240" y="100" width="280" height="60" rx="8" fill="url(#g-06-a)"/>
+<text x="380" y="127" text-anchor="middle" font-size="14" fill="#fff">調整役のセッション</text>
+<text x="380" y="147" text-anchor="middle" font-size="11" fill="#fff">作業を分け、起動し、結果を受け取る</text>
+<path d="M300 160 L150 220" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-06)"/>
+<path d="M380 160 L380 220" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-06)"/>
+<path d="M460 160 L610 220" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-06)"/>
+<rect x="60" y="225" width="180" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="150" y="252" text-anchor="middle" font-size="12" fill="#1c2330">子: タスク A</text>
+<text x="150" y="272" text-anchor="middle" font-size="11" fill="#4a5568">PR を出して見守る</text>
+<rect x="290" y="225" width="180" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="380" y="252" text-anchor="middle" font-size="12" fill="#1c2330">子: タスク B</text>
+<text x="380" y="272" text-anchor="middle" font-size="11" fill="#4a5568">A の後に始める</text>
+<rect x="520" y="225" width="180" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="610" y="252" text-anchor="middle" font-size="12" fill="#1c2330">子: タスク C</text>
+<text x="610" y="272" text-anchor="middle" font-size="11" fill="#4a5568">同時に走らせても、ファイルが重ならない</text>
+</svg>
+<figcaption>図6-1 調整役は、子の途中の手順は見ません。報告だけを受け取ります。</figcaption>
+</figure>
+
+<p>この仕組みは、Claude Code の Projects（ベータ版）に見られます。各タスクはクラウドの別マシンで動き、終わると報告し、PR を見守ります。調整役が受け取るのは報告であり、途中の全手順ではありません。</p>
+
+<h3>6-2. 指示の書き方</h3>
+<p>この形にすると、毎回長いプロンプトを書く必要がなくなります。仕事の進め方をプロジェクトの指示として一度書いておき、あとは「何をしたいか」と「コードから分からないこと」だけを伝えます。記事の例では、「v1 の API から移行し、移行後はどこからも v1 を呼ばない」と頼むだけで、調整役が分割と進行管理をします。</p>
+<p>また、文脈の管理（いつ圧縮するか）も自動になります。ただし、出てきた PR は、これまでと同じ CI を通ります。</p>
+
+<h3>6-3. 子のセッションに、何が引き継がれるか</h3>
+<p>クラウドで動く子のセッションは、リポジトリの設定を全部は読みません。記事の表によると、次のとおりです。</p>
+<table>
+<tr><th>項目</th><th>自分のマシン</th><th>クラウドのセッション（1リポジトリ）</th><th>Projects のスレッド</th></tr>
+<tr><td>CLAUDE.md</td><td>読む</td><td>読む</td><td>読む</td></tr>
+<tr><td>自動承認モード</td><td>既定で有効</td><td>多くは有効（ドロップダウンで確認）</td><td>既定で有効</td></tr>
+<tr><td>拒否ルールとフック（リポジトリ内）</td><td>読む</td><td>読む</td><td>読まない</td></tr>
+<tr><td>スキル（リポジトリ内）</td><td>読む</td><td>読む</td><td>多くは読む</td></tr>
+<tr><td>PR 上の CI</td><td>効く</td><td>効く</td><td>効く</td></tr>
+</table>
+<p>要点は、拒否ルールとフックがスレッドに届かないことです。そのため、スレッドを守るのは CI と、プロジェクトの指示文になります。</p>
+
+<h3>6-4. スケジュールやイベントで起動する</h3>
+<p>作業の依頼が来る前に、セッションを自動で起こすこともできます。夜間ビルドの失敗や、新しい PR の作成などの出来事をきっかけに起動する方法です。Slack などの会話で始まる作業には、Claude Tag が使われます。</p>
+</section>
+
+<section class="ch04">
+<h2>7. 昔の役目は、今どこにあるか（まとめ）</h2>
+<table>
+<tr><th>以前、人がやっていたこと</th><th>今の担い手</th></tr>
+<tr><td>指示で導く</td><td>モデル（指示は最小限）</td></tr>
+<tr><td>1つずつ承認する</td><td>自動承認モード（分類器）</td></tr>
+<tr><td>危険な操作を止める</td><td>拒否ルールと実行環境（サンドボックス、クラウド）</td></tr>
+<tr><td>結果を確かめる</td><td>テスト、フック、CI、別のレビュー担当</td></tr>
+<tr><td>セッションを起動する</td><td>人、または調整役のセッション</td></tr>
+</table>
+
+<figure class="figure">
+<svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4部の全体の流れ">
+<defs>
+<linearGradient id="g-07-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+<marker id="arr-07" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+<rect x="20" y="90" width="160" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="100" y="117" text-anchor="middle" font-size="13" fill="#1c2330">1 指示を減らす</text>
+<text x="100" y="137" text-anchor="middle" font-size="11" fill="#4a5568">モデルに任せる</text>
+<path d="M185 120 L210 120" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-07)"/>
+<rect x="215" y="90" width="160" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="295" y="117" text-anchor="middle" font-size="13" fill="#1c2330">2 承認を任せる</text>
+<text x="295" y="137" text-anchor="middle" font-size="11" fill="#4a5568">分類器・拒否ルール・囲い</text>
+<path d="M380 120 L405 120" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-07)"/>
+<rect x="410" y="90" width="160" height="60" rx="8" fill="url(#g-07-a)"/>
+<text x="490" y="117" text-anchor="middle" font-size="13" fill="#fff">3 確認を仕込む</text>
+<text x="490" y="137" text-anchor="middle" font-size="11" fill="#fff">テスト・フック・CI</text>
+<path d="M575 120 L600 120" stroke="#1c2330" stroke-width="2" marker-end="url(#arr-07)"/>
+<rect x="605" y="90" width="140" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="675" y="117" text-anchor="middle" font-size="13" fill="#1c2330">4 協調させる</text>
+<text x="675" y="137" text-anchor="middle" font-size="11" fill="#4a5568">調整役が束ねる</text>
+<text x="380" y="200" text-anchor="middle" font-size="12" fill="#4a5568">人は「何を完了とするか」を決め、結果を見る役に移る</text>
+</svg>
+<figcaption>図7-1 4部の流れ。人は、起動と完了の判断に役目が絞られていきます。</figcaption>
+</figure>
+
+<p>記事の結論は、「大きな仕事を Claude に任せ、結果を通すための検査と CI を先に整え、何も検査を通らずに統合されないようにする」ことです。そのうえで、Claude がどこで行き詰まり、人の助けが要るかを観察し、次に任せる仕事を広げていきます。</p>
+<p>記事の末尾には、リポジトリを長時間作業向けに整えるための、長い準備用のプロンプトも載っています。ここでは内容を説明するにとどめ、本文は写しません。主な項目は、CLAUDE.md の整理、自動承認の信頼範囲、拒否ルール、サンドボックス、クラウド環境、テストと検査スクリプト、Stop フック、CI と CODEOWNERS、レビューの仕組みです。</p>
+</section>
+
+<section class="ch00">
+<h2>8. 用語の説明</h2>
+<table>
+<tr><th>語</th><th>意味</th></tr>
+<tr><td>CLAUDE.md</td><td>Claude に毎回読ませる、プロジェクトの指示を書くファイル</td></tr>
+<tr><td>スキル</td><td>決まった作業手順を、名前付きで呼び出せるようにしたファイル</td></tr>
+<tr><td>自動承認モード</td><td>別のモデル（分類器）が、操作の安全性を判定して承認する設定</td></tr>
+<tr><td>分類器</td><td>操作が安全かどうかを判定する、もう1つのモデル</td></tr>
+<tr><td>拒否ルール</td><td>設定で「この操作は禁止」と決めるもの。分類器より先に効く</td></tr>
+<tr><td>サンドボックス</td><td>コマンドが読める・書ける範囲を、OS の側で囲う仕組み</td></tr>
+<tr><td>フック</td><td>特定の場面（終わる直前など）で自動で走るスクリプト</td></tr>
+<tr><td>CI</td><td>変更を取り込む前に、自動で検査を走らせる仕組み</td></tr>
+<tr><td>CODEOWNERS</td><td>ファイルごとに、変更を承認すべき人やチームを決めるファイル</td></tr>
+<tr><td>ブランチ保護</td><td>保護したブランチに、承認や CI の通過を必須にする GitHub の設定</td></tr>
+<tr><td>ハーネス</td><td>Claude Code 本体。モデルを動かし、承認や道具の実行を管理する部分</td></tr>
+<tr><td>MCP</td><td>Claude が外部のツールやサービスに接続するための仕組み</td></tr>
+<tr><td>差分テスト</td><td>同じ入力を旧版と新版に与え、出力を比べるテスト</td></tr>
+<tr><td>コンパクション</td><td>長い会話を要約して短くすること。細かい指示は、このとき消えることがある</td></tr>
+</table>
+</section>
+
+<section class="ch01">
+<h2>9. 注意点</h2>
+<ul>
+<li>記事は、Claude Code の機能名と設定名を多く含み、版によって変わります。実際に使う前に、手元の版の公式文書で確かめてください。</li>
+<li>Projects、Claude Ship、PR Steward、Approvals などは、ベータ版や段階的な提供です。</li>
+<li>拒否ルール、サンドボックス、自動承認は、防御の一部であり、完全な防御ではありません。</li>
+<li>このリポジトリの共通ルールとの関係（テストの書き方、承認の扱い、commit の分け方）は、取り入れる前に確かめます。</li>
+</ul>
+</section>
+</div>
+<footer class="wrap"><a class="back-home" href="../../README.html">⌂</a></footer>
+</body>
+</html>
