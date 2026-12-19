@@ -60,7 +60,7 @@
 <tbody>
 <tr><td class="nowrap">16-A</td><td>常時読み込みを核だけにし、状況別の章は skill へ移す</td><td>恒久</td></tr>
 <tr><td class="nowrap">17-A</td><td>skill の実体はこのリポジトリの <code>skills/&lt;名前&gt;/SKILL.md</code>。ホームの skill の置き場には、<strong>実体のパス (<code>C:</code> のパス。subst のドライブではない)</strong> へのシンボリックリンクを張る</td><td>恒久</td></tr>
-<tr><td class="nowrap">18-B</td><td>Codex は <code>@</code> を解釈せず、<code>@path</code> の直後の日本語コメントを読んで自分でファイルを開く (ローカルルール 2)。skill に移した章にも、同じ形の「◯◯のときは <code>skills/…/SKILL.md</code> を読む」というコメントを残せば、読まれなくなる心配は無い。Codex の skill の仕組みは調べずに進める</td><td>恒久</td></tr>
+<tr><td class="nowrap">18-B</td><td>Codex は <code>@</code> を解釈せず、<code>@path</code> の直後の日本語コメントを読んで自分でファイルを開く (README の導入)。skill に移した章にも、同じ形の「◯◯のときは <code>skills/…/SKILL.md</code> を読む」というコメントを残せば、読まれなくなる心配は無い。Codex の skill の仕組みは調べずに進める</td><td>恒久</td></tr>
 <tr><td class="nowrap">19-A</td><td>常時読み込みを核だけにする。見込みは約 7.5 万から約 2.7 万トークン (ファイルの大きさからの見込みで、実測ではない)</td><td>恒久</td></tr>
 <tr><td class="nowrap">20-A</td><td>skill の名前は、接頭辞 <code>light-</code> を付ける (<code>light-html</code> ・ <code>light-sqlite</code> 等)。一般的な語なので、他の skill や plugin と重なるものが現れたら、そのとき考える</td><td>恒久</td></tr>
 </tbody>
@@ -116,7 +116,7 @@
 	<li><strong>shell・coding は、核と skill に分ける。</strong>章の単位で分け、文は書き換えない (指示された範囲だけ実装する)。</li>
 	<li><strong>再測: /context の Memory files を測り直す。</strong>約 7.5 万から約 2.7 万になったかを、前後の数字で計画書に書く。Skills の欄が増えた分も書く。</li>
 	<li><strong>共通ルールの周知。</strong>共通ルールの変更に当たるので、変更の見出しと変わった点だけを、public ルームへ周知する (案を出して確認を得る)。</li>
-	<li><strong>追随の仕組みを直す。</strong>ローカルルール 1 の「追随の対象」に <code>skills/</code> を足す。ローカルルール 3 (章の切り出しルール) を、skill の形に書き直す。</li>
+	<li><strong>追随の仕組みを直す。</strong>ローカルルール 1 の「追随の対象」に <code>skills/</code> を足す。ローカルルール 2 (章の切り出しルール) を、skill の形に書き直す。</li>
 	<li><strong>記録。</strong>status に着手・結果を反映し、詳細仕様 (<code>notes/50_spec/</code>) に、核と skill の一覧と読み込みの仕組みを書く。</li>
 </ol>
 </section>

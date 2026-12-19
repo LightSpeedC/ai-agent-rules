@@ -108,26 +108,21 @@
 		--soft: hsl(280, 28%, 95%);
 	}
 	section.ch02 {
-		--accent: hsl(224, 78%, 25%);
-		--accent2: hsl(224, 58%, 55%);
-		--soft: hsl(224, 28%, 95%);
+		--accent: hsl(210, 78%, 25%);
+		--accent2: hsl(210, 58%, 55%);
+		--soft: hsl(210, 28%, 95%);
 	}
 	section.ch03 {
-		--accent: hsl(168, 78%, 25%);
-		--accent2: hsl(168, 58%, 55%);
-		--soft: hsl(168, 28%, 95%);
+		--accent: hsl(140, 78%, 25%);
+		--accent2: hsl(140, 58%, 55%);
+		--soft: hsl(140, 28%, 95%);
 	}
 	section.ch04 {
-		--accent: hsl(112, 78%, 25%);
-		--accent2: hsl(112, 58%, 55%);
-		--soft: hsl(112, 28%, 95%);
+		--accent: hsl(70, 78%, 25%);
+		--accent2: hsl(70, 58%, 55%);
+		--soft: hsl(70, 28%, 95%);
 	}
 	section.ch05 {
-		--accent: hsl(56, 78%, 25%);
-		--accent2: hsl(56, 58%, 55%);
-		--soft: hsl(56, 28%, 95%);
-	}
-	section.ch06 {
 		--accent: hsl(0, 78%, 25%);
 		--accent2: hsl(0, 58%, 55%);
 		--soft: hsl(0, 28%, 95%);
@@ -222,7 +217,7 @@
 	<div class="inner">
 		<h1>ローカルルール</h1>
 		<p class="lead">このプロジェクトでだけ通る決めごと。全プロジェクトに通ることは共通ルールに置き、ここには書かない。</p>
-		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-17</p>
+		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-19</p>
 	</div>
 </div>
 
@@ -318,22 +313,6 @@
 </section>
 
 <section class="ch02" id="ch02">
-	<h1>Codex への共通ルール配布</h1>
-
-	<p>Codex は <code>@path</code> の取り込み記法を持たない。代わりに <code>@path</code> の直後へ日本語コメントで指示を書き、Codex 自身に読みに行かせる形にした。</p>
-
-	<ul class="plain">
-		<li><strong>パスは <code>W:</code>（subst）ではなく <code>C:\work</code> を直接使う</strong>。Codex では <code>W:</code> の subst が正しく解決できなかった</li>
-		<li><strong>1 ファイルのときの書き方</strong>（下記コード例）</li>
-		<li><strong>分割したときの書き方</strong>: <code>@path</code> の直後に「◯◯の場合は <code>C:\work\...\xx-rules.md</code> を読む。」という日本語コメントを添える</li>
-	</ul>
-
-	<pre><code class="language-markdown">以下のルールを読んで。
-@C:/work/ai-agent-rules/common-rules.md
-&lt;!-- 作業開始前に `C:/work/ai-agent-rules/common-rules.md` を読み、現在の作業に適用される指示に従うこと。読み込めなかった場合は、その旨を報告すること。 --&gt;</code></pre>
-</section>
-
-<section class="ch03" id="ch03">
 	<h1>章の切り出しルール</h1>
 
 	<p><code>common-rules.md</code> の大見出し（<code>#</code>）1 章を <code>rules/</code> へ切り出すとき、<strong>両側に同じ見出しを残す</strong>。</p>
@@ -363,7 +342,7 @@
 	<p><strong>なぜ</strong>: 見出しを消すと、<code>common-rules.md</code> を読んだときにその章が存在すること自体が分からなくなる。両側に残すことで、どちらを読んでも章の所在が分かる。</p>
 </section>
 
-<section class="ch04" id="ch04">
+<section class="ch03" id="ch03">
 	<h1>Claude フックの置き場とメンテ</h1>
 
 	<p><code>~/.claude/settings.json</code> の hooks（SessionStart・Stop）が呼ぶフックの実体を、このプロジェクトに置く。コピーはしない。詳細は <code>tools/80_ops/claude-hooks/README.html</code> に書いてある。</p>
@@ -414,7 +393,7 @@
 	</ul>
 </section>
 
-<section class="ch05" id="ch05">
+<section class="ch04" id="ch04">
 	<h1>commit の分け方</h1>
 	<p>作業が 1 つ終わったら、ルール以外 (資料・フック・試験・課題・計画・status 等) も、指示を待たずに、次の単位に分けて commit し、続けて push する。「適切な単位でコミット」と言われたときも同じに分ける。</p>
 	<ul class="plain">
@@ -425,7 +404,7 @@
 	</ul>
 </section>
 
-<section class="ch06" id="ch06">
+<section class="ch05" id="ch05">
 	<h1>作業の前後のレビュー</h1>
 	<p>このプロジェクトの作業は、レビュー専用の子セッション <code>rules-review</code> に、前後でレビューを頼む。対象と読み取りの扱い (対象外・結果の重さ・指摘の確かめ方) は、共通ルール「実装の前後のレビューを、別の子セッションにさせる」に従う。ここには、このプロジェクトでの名前と頼み方だけを書く。</p>
 	<ul class="plain">
