@@ -17,32 +17,22 @@ function runHook(stdin: string): { status: number | null; context: string } {
 }
 
 describe('remind-title-color (UserPromptSubmit フック)', () => {
-	test('発言を受けたら、色の付け替えを促す文を差し込む', () => {
+	// 2026-12-19 の決定: 毎回の発言に差し込む分を減らす。色の意味と呼び先だけを 1 行で出し、細則は共通ルールに任せる
+	test('発言を受けたら、タイトルの先頭に付ける 4 色の意味と呼び先を 1 行で差し込む', () => {
 		const r = runHook(JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '次を進めて' }));
 		assert.equal(r.status, 0);
-		assert.match(r.context, /set_session_title/);
-		assert.match(r.context, /🟢/);
-		assert.match(r.context, /🔴/);
-		assert.match(r.context, /セッションのタイトルに状態の色を付ける/);
-		assert.doesNotMatch(r.context, /計画・調査/); // 🟠はプロジェクトが決める色で、共通の文には出さない
-		assert.match(r.context, /空白を置かない/);
+		assert.equal(r.context, 'タイトルの先頭に状態の色を付ける (set_session_title、self): 🟢作業中 🔴答え待ち 🟡結果待ち 🔵待機。');
 	});
 
-	// 決定 428-A: 🟠🟣🟤はプロジェクトが役割に決めてよい色 (🟤は 2026-11-18 に追加)。付いていれば、状態の促しで替えない
-	test('🟠🟣🟤が付いていれば、プロジェクトが決めた役割の色なので替えない、と書く (428-A)', () => {
+	test('差し込む文は 70 文字以内 (旧い文は 260 文字だった。いまは 64 文字)', () => {
 		const r = runHook(JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '次を進めて' }));
-		assert.match(r.context, /🟠🟣🟤が付いていれば/);
-		assert.match(r.context, /替えない/);
+		assert.ok([...r.context].length <= 70, `文字数 ${[...r.context].length}`);
 	});
 
-	// 2026-11-18 の決定: 利用者が設定したタイトルは変えず、先頭の色と末尾の状況だけを足す
-	test('利用者のタイトルは変えず、先頭に色・末尾に状況だけを足す、と書く', () => {
+	test('プロジェクトが決める色 (🟠🟣🟤) と、細則の言い回しは、毎回の文に出さない', () => {
 		const r = runHook(JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '次を進めて' }));
-		assert.match(r.context, /利用者が設定したタイトルは変えず/);
-		assert.match(r.context, /先頭/);
-		assert.match(r.context, /末尾/);
-		assert.match(r.context, /状況/);
-		assert.doesNotMatch(r.context, /絵文字 1 字だけを付け替える/);
+		assert.doesNotMatch(r.context, /🟠|🟣|🟤/);
+		assert.doesNotMatch(r.context, /空白を置かない|利用者が設定したタイトル|共通ルール/);
 	});
 
 	test('入力が読めなければ、何も出さない', () => {

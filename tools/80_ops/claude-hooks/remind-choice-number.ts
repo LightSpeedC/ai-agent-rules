@@ -9,7 +9,7 @@ import { argv } from 'node:process';
 import { knownNumbers, reservedNumbers } from './check-choice-numbers.ts';
 
 export function contextFor(max: number): string {
-	return `選択肢の番号: このプロジェクトの予約済み・決定済みの最大は ${max}。選択肢を出すなら、issue choice next で取った番号だけを使う。記憶から振った番号は、予約に無いと Stop で差し戻される (共通ルール「複数の解決案がある場合の対応」)。`;
+	return `選択肢の番号は issue choice next で取る (予約済みの最大は ${max})。`;
 }
 
 async function readStdin(): Promise<string> {

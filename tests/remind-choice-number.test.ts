@@ -44,6 +44,12 @@ describe('番号を差し込む', () => {
 		assert.match(r.context, /最大は 34/);
 		assert.match(r.context, /issue choice next/);
 	});
+	// 2026-12-19 の決定: 毎回の発言に差し込む分を減らす。Stop の差し戻しは文に書かなくても動く
+	test('差し込む文は 1 行に縮め、最大の番号と取り方だけを書く', () => {
+		const r = run({ prompt: '進めて', cwd: project });
+		assert.equal(r.context, '選択肢の番号は issue choice next で取る (予約済みの最大は 34)。');
+		assert.doesNotMatch(r.context, /Stop|差し戻|共通ルール/);
+	});
 	test('予約があるときは、決定に残る旧い大きな連番ではなく、予約の最大を出す', () => {
 		writeFileSync(join(project, 'notes/40_issues/decisions/i1-d9.md'), '---\ntitle: 1148: 旧い連番\nchosen: A\n---\n1148-A\n');
 		const r = run({ prompt: '進めて', cwd: project });
