@@ -217,7 +217,7 @@
 	<div class="inner">
 		<h1>ローカルルール</h1>
 		<p class="lead">このプロジェクトでだけ通る決めごと。全プロジェクトに通ることは共通ルールに置き、ここには書かない。</p>
-		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-19</p>
+		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-21</p>
 	</div>
 </div>
 
@@ -306,6 +306,7 @@
 	<h2>共通ルールと違うところ</h2>
 	<p>共通ルールの「修正は1点ずつ、確認を重視」は、commit・push を作業の塊が変わるときに行う。ここはそれと違い、<strong>追随の点検で見つけた差分は、塊の区切りを待たずに commit し、続けて push する</strong>。</p>
 	<ul class="plain">
+		<li><strong>他のセッションが変えた原本の追随は、共通ルール「ルールの更新タイミング」の差分の順に従わない</strong>。commit・push のあとに、通知本文と差分を応答で示す。自分が書くルール変更は、共通ルールどおり、差分を先に見せる。</li>
 		<li><strong>なぜ</strong>: 原本は別のセッションからも書き換わる。取りこぼすと、どの版で何が変わったかが履歴から読めなくなる。章が <code>rules/</code> と <code>skills/</code> へ切り出し済みのため、書き換わるのは <code>common-rules.md</code> 側だけではない。commit だけで push しないと、他プロジェクトのセッションが見るのはリモート（GitHub）側になるため、ローカルに留めたままでは追随が伝わらない</li>
 		<li><strong>どこまで</strong>: <code>common-rules.md</code> ・ <code>rules/</code> ・ <code>skills/</code> 配下だけ。ほかのファイルは stage しない</li>
 		<li><strong>いつまで</strong>: 暫定運用のあいだ。終えるときにこの章ごと捨てる</li>
