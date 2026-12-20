@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-label="4部の全体の流れ">
+<defs>
+<linearGradient id="i1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(0,78%,25%)"/><stop offset="1" stop-color="hsl(0,58%,55%)"/></linearGradient>
+<marker id="i2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+	<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20" y="90" width="160" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="100" y="117" text-anchor="middle" font-size="13" fill="#1c2330">1 指示を減らす</text>
+<text x="100" y="137" text-anchor="middle" font-size="11" fill="#4a5568">モデルに任せる</text>
+<path d="M185 120 L210 120" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="215" y="90" width="160" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="295" y="117" text-anchor="middle" font-size="13" fill="#1c2330">2 承認を任せる</text>
+<text x="295" y="137" text-anchor="middle" font-size="11" fill="#4a5568">分類器・拒否ルール・囲い</text>
+<path d="M380 120 L405 120" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="410" y="90" width="160" height="60" rx="8" fill="url(#i1)"/>
+<text x="490" y="117" text-anchor="middle" font-size="13" fill="#fff">3 確認を仕込む</text>
+<text x="490" y="137" text-anchor="middle" font-size="11" fill="#fff">テスト・フック・CI</text>
+<path d="M575 120 L600 120" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="605" y="90" width="140" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="675" y="117" text-anchor="middle" font-size="13" fill="#1c2330">4 協調させる</text>
+<text x="675" y="137" text-anchor="middle" font-size="11" fill="#4a5568">調整役が束ねる</text>
+<text x="380" y="200" text-anchor="middle" font-size="12" fill="#4a5568">人は「何を完了とするか」を決め、結果を見る役に移る</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-label="手元とクラウドの境界">
+<defs>
+<linearGradient id="i1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(93.3,78%,25%)"/><stop offset="1" stop-color="hsl(93.3,58%,55%)"/></linearGradient>
+<marker id="i2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+	<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20" y="30" width="300" height="230" rx="10" fill="#fff" stroke="#9aa6b8"/>
+<text x="170" y="60" text-anchor="middle" font-size="14" fill="#1c2330">手元のパソコン</text>
+<text x="170" y="90" text-anchor="middle" font-size="12" fill="#4a5568">.env・SSH の鍵・ほかの資料がある</text>
+<text x="170" y="112" text-anchor="middle" font-size="12" fill="#4a5568">ノートを閉じると止まる</text>
+<rect x="60" y="140" width="220" height="60" rx="8" fill="url(#i1)"/>
+<text x="170" y="166" text-anchor="middle" font-size="13" fill="#fff">設定と承認の控え</text>
+<text x="170" y="186" text-anchor="middle" font-size="11" fill="#fff">（ここだけが手元に残る）</text>
+<path d="M320 145 L440 145" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<text x="380" y="135" text-anchor="middle" font-size="12" fill="#4a5568">セッションを起動</text>
+<rect x="450" y="30" width="290" height="230" rx="10" fill="#f7f9fd" stroke="#2f5fbf" stroke-width="2"/>
+<text x="595" y="60" text-anchor="middle" font-size="14" fill="#1c2330">クラウドの実行環境</text>
+<text x="595" y="90" text-anchor="middle" font-size="12" fill="#4a5568">リポジトリの新しいコピー</text>
+<text x="595" y="112" text-anchor="middle" font-size="12" fill="#4a5568">秘密情報も鍵も無い状態から始まる</text>
+<text x="595" y="134" text-anchor="middle" font-size="12" fill="#4a5568">ノートを閉じても動き続ける</text>
+<rect x="480" y="160" width="230" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="595" y="186" text-anchor="middle" font-size="12" fill="#1c2330">外へ出るもの（プッシュ・メッセージ）</text>
+<text x="595" y="206" text-anchor="middle" font-size="11" fill="#4a5568">戻せないので、権限を絞る</text>
+</svg>

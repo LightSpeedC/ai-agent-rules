@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-label="PRの3つの役目の流れ">
+<defs>
+<linearGradient id="i1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(93.3,78%,25%)"/><stop offset="1" stop-color="hsl(93.3,58%,55%)"/></linearGradient>
+<marker id="i2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+	<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20" y="100" width="170" height="90" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="105" y="135" text-anchor="middle" font-size="13" fill="#1c2330">書いたエージェント</text>
+<text x="105" y="158" text-anchor="middle" font-size="11" fill="#4a5568">PR を出す</text>
+<path d="M190 145 L230 145" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="240" y="100" width="170" height="90" rx="8" fill="url(#i1)"/>
+<text x="325" y="135" text-anchor="middle" font-size="13" fill="#fff">新しいエージェント</text>
+<text x="325" y="158" text-anchor="middle" font-size="11" fill="#fff">問題を見つける</text>
+<path d="M410 145 L450 145" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="460" y="100" width="130" height="90" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="525" y="135" text-anchor="middle" font-size="13" fill="#1c2330">PR 担当</text>
+<text x="525" y="158" text-anchor="middle" font-size="11" fill="#4a5568">直す</text>
+<path d="M590 145 L620 145" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="630" y="100" width="120" height="90" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="690" y="135" text-anchor="middle" font-size="13" fill="#1c2330">事前のルール</text>
+<text x="690" y="158" text-anchor="middle" font-size="11" fill="#4a5568">マージを判定</text>
+</svg>

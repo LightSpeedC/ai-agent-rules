@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="強い規則の行き先を決める流れ">
+<defs>
+<linearGradient id="i1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(186.7,78%,25%)"/><stop offset="1" stop-color="hsl(186.7,58%,55%)"/></linearGradient>
+<marker id="i2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+	<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20" y="130" width="170" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="105" y="156" text-anchor="middle" font-size="13" fill="#1c2330">CLAUDE.md の強い規則</text>
+<text x="105" y="176" text-anchor="middle" font-size="12" fill="#4a5568">「絶対に〜」</text>
+<path d="M190 160 L240 160" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="250" y="130" width="130" height="60" rx="8" fill="url(#i1)"/>
+<text x="315" y="157" text-anchor="middle" font-size="13" fill="#fff">元に戻せるか？</text>
+<text x="315" y="177" text-anchor="middle" font-size="11" fill="#fff">（判断の問い）</text>
+<path d="M380 140 L450 60" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)" fill="none"/>
+<path d="M380 160 L450 160" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)" fill="none"/>
+<path d="M380 180 L450 260" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)" fill="none"/>
+<rect x="460" y="30" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="55" text-anchor="middle" font-size="13" fill="#1c2330">戻せない → 拒否ルール</text>
+<text x="600" y="75" text-anchor="middle" font-size="11" fill="#4a5568">操作そのものを禁止</text>
+<rect x="460" y="130" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="155" text-anchor="middle" font-size="13" fill="#1c2330">決まった検査 → フック・CI</text>
+<text x="600" y="175" text-anchor="middle" font-size="11" fill="#4a5568">終わる前・取り込む前に検査</text>
+<rect x="460" y="230" width="280" height="60" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="600" y="255" text-anchor="middle" font-size="13" fill="#1c2330">戻せて判断が要る → 指示に残す</text>
+<text x="600" y="275" text-anchor="middle" font-size="11" fill="#4a5568">理由を一文添える</text>
+</svg>

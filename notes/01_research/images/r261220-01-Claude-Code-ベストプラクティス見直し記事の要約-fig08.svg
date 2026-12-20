@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="調整役と子のセッションの関係">
+<defs>
+<linearGradient id="i1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(186.7,78%,25%)"/><stop offset="1" stop-color="hsl(186.7,58%,55%)"/></linearGradient>
+<marker id="i2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2330"/></marker>
+</defs>
+	<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20" y="20" width="720" height="50" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="380" y="50" text-anchor="middle" font-size="13" fill="#1c2330">利用者：全体の依頼を1つ送る（「何が完了か」だけを書く）</text>
+<path d="M380 70 L380 100" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="240" y="100" width="280" height="60" rx="8" fill="url(#i1)"/>
+<text x="380" y="127" text-anchor="middle" font-size="14" fill="#fff">調整役のセッション</text>
+<text x="380" y="147" text-anchor="middle" font-size="11" fill="#fff">作業を分け、起動し、結果を受け取る</text>
+<path d="M300 160 L150 220" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<path d="M380 160 L380 220" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<path d="M460 160 L610 220" stroke="#1c2330" stroke-width="2" marker-end="url(#i2)"/>
+<rect x="60" y="225" width="180" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="150" y="252" text-anchor="middle" font-size="12" fill="#1c2330">子: タスク A</text>
+<text x="150" y="272" text-anchor="middle" font-size="11" fill="#4a5568">PR を出して見守る</text>
+<rect x="290" y="225" width="180" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="380" y="252" text-anchor="middle" font-size="12" fill="#1c2330">子: タスク B</text>
+<text x="380" y="272" text-anchor="middle" font-size="11" fill="#4a5568">A の後に始める</text>
+<rect x="520" y="225" width="180" height="70" rx="8" fill="#fff" stroke="#9aa6b8"/>
+<text x="610" y="252" text-anchor="middle" font-size="12" fill="#1c2330">子: タスク C</text>
+<text x="610" y="272" text-anchor="middle" font-size="11" fill="#4a5568">同時に走らせても、ファイルが重ならない</text>
+</svg>
