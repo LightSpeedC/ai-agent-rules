@@ -2,7 +2,7 @@
 
 Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.claude/settings.json` がこのフォルダのファイルを直接指すので、コピーは要らない。
 
-> 📅 作成: 2026-10-03 / 更新: 2026-12-18
+> 📅 作成: 2026-10-03 / 更新: 2026-12-21
 
 [README](../../../README.md)
 
@@ -12,11 +12,12 @@ Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.
 
 | ファイル | 役割 | 呼び出し元イベント |
 |---|---|---|
-| `session-start.ts` | SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（`copy`・`obsidian`・`resume`）。結果を JSON 1 つにまとめ、`additionalContext` の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01） | SessionStart |
+| `session-start.ts` | SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（`copy`・`obsidian`・`resume`・`remote`）。結果を JSON 1 つにまとめ、`additionalContext` の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01） | SessionStart |
 | `copy-session-jsonl.ts` | Stop の入口。会話ログを写す（処理は `jsonl-copy.ts`）。成功は表示せず、失敗だけ表示する | Stop |
 | `jsonl-copy.ts` | （`copy`）会話ログ（JSONL）を、プロジェクト直下の `etc/history/jsonl/` へコピーする。コピー元は `transcript_path` と同じフォルダの全 `*.jsonl`。サイズと更新日時が同じものは飛ばす。プロジェクト直下の決め方は、環境変数の詳細仕様の `CLAUDE_PROJECT_DIR` | （入口から呼ぶ） |
 | `obsidian-memory.ts` | （`obsidian`）Vault を同期してから、`memory/!memory.md` と `projects/!projects.md` を `additionalContext` として注入する | （入口から呼ぶ） |
 | `resume-reminder.ts` | （`resume`）再開（`resume`）・compact のとき、chat 待受けと cron の張り直しを促す。フックは応答を始められないので、「次の発言を受けたら、本題の前に張り直す」と書く。手順は共通ルールの見出し名で指す（課題 i261025-01） | （入口から呼ぶ） |
+| `remote-check.ts` | （`remote`）再開（`resume`）・compact で、会話の記録（`transcript_path`）の最後の応答の時刻から 12 時間を超えていれば、`git fetch` して、追跡ブランチより遅れた件数を知らせる。取り込み（rebase）はしない。fetch の失敗・追跡ブランチが無いときは ⚠️ で知らせる。記録が無いとき・git の管理外では何もしない。fetch は 10 秒で打ち切り、認証の入力待ちをしない | （入口から呼ぶ） |
 | `guard-bash-sed-awk.ts` | Bash のコマンドの区切りごとの先頭語が `sed`・`awk` なら deny し、理由に Edit・Read を書く。引数の中の語では止めないが、先頭語が `ssh` で、引数の中に `sed -i` (`-i.bak`・`-ni`・`--in-place` を含む) があれば deny する。ssh の `sed -i` は PowerShell ツールでも見る (手元の `sed`・`awk` を止めるのは Bash だけ)（課題 i261025-01・i261113-01） | PreToolUse（matcher `Bash\|PowerShell`） |
 | `guard-english-before-tool.ts` | 直前のツールの結果（無ければターンの始め）より後のテキストに、英語だけのかたまりがあれば deny し、理由に、その文を「」で引用して (長ければ先頭 80 字) 「日本語訳を本文に書いてから呼び直す」と書く。1 つ前のツールが通っていれば、そのツールの前の文も読む (フックの時点では同じ応答の文がまだ記録に無いため)。そのように前のツールのときに読めなかった英文 (経路 previous・pending) は、1 度猶予して印を付けるだけにし、次のツールでまだ訳済みが見えなければ止める。直前 (経路 parts) の英文は猶予しない。止めた英文には印を付け、2 度は止めない。英文のあとに、英語だけでないかたまりが 1 つでもあれば、引用していなくても訳済みとして通す (Stop も同じ。直前の訳が、この時点の会話ログに無いことが実測で確かめられたため。決定 445-A・446-A)。猶予の印を置けなければ、猶予せずに止める。止めるときと猶予したときは、そのときの会話ログの様子を `english-deny-log.ts` で残す。会話ログが読めなければ通す（課題 i261029-01・i261031-01・i261111-04・i261031-08） | PreToolUse（matcher なし） |
 | `check-choice-numbers.ts` | 最後の応答に書いた選択肢の番号 (`NNN-A`。コードの中は除く) が、`issue choice next` の予約 (`~/.ai-agent-tools/numbers/uuid_<uuid>_*/choices/`) にも決定 (`decisions/`) にも無ければ、1 回だけ block して振り直しを促す。2 回目は知らせるだけ。`project-uuid.txt` の無いプロジェクトでは何もしない（課題 i261111-05） | Stop |
@@ -53,6 +54,10 @@ Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.
 | メモリの読み込みに失敗 | ❌ Obsidian メモリの読み込みに失敗した: <理由> |
 | 会話ログのコピーに成功（SessionStart のみ） | ✅ 会話ログを N 件コピーした |
 | コピーに失敗 | ❌ 会話ログのコピーに失敗した: <理由> |
+| 12 時間を超える再開で、リモートより遅れていない | ✅ リモートより遅れていない（fetch 済み） |
+| 12 時間を超える再開で、リモートより遅れている | 🔄 リモートより N 件遅れ（取り込みは未実施。共通ルール「リモートより遅れていたら取り込む」） |
+| fetch に失敗 | ⚠️ リモートの fetch に失敗した（遅れは確かめていない）: <理由> |
+| 追跡ブランチが無い | ⚠️ 追跡ブランチが無いため、リモートとの遅れを数えていない |
 
 失敗の理由に出るパスは、ホームを `~` に置き換える。
 
@@ -69,10 +74,10 @@ Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.
 `~/.claude/settings.json` の `hooks` から、このフォルダのファイルを直接呼ぶ。パスはその環境でのこのリポジトリの置き場にする。
 
 ```json
-"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy obsidian resume"
+"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy obsidian resume remote"
 ```
 
-SessionStart は、この 1 行だけにする。Obsidian を使わない PC では `obsidian` を外すなど、構成の違いは引数だけで変える。待ち時間の上限（`timeout`）は 45 秒にする（Vault の同期に最大 25 秒かかるため）。
+SessionStart は、この 1 行だけにする。Obsidian を使わない PC では `obsidian` を外すなど、構成の違いは引数だけで変える。待ち時間の上限（`timeout`）は 45 秒にする（Vault の同期に最大 25 秒、`remote` の fetch に最大 10 秒かかるため）。
 
 Node は、`.ts` を直接実行できる版（v22.18.0 以降、または v23.6.0 以降）が要る。手元の v26.10.0 では実測で動いた。
 

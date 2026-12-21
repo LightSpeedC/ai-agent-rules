@@ -204,7 +204,7 @@
 	<div class="inner">
 		<h1>Claude フック</h1>
 		<p class="lead">Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。<code>~/.claude/settings.json</code> がこのフォルダのファイルを直接指すので、コピーは要らない。</p>
-		<p class="date">📅 作成: 2026-10-03 / 更新: 2026-12-18</p>
+		<p class="date">📅 作成: 2026-10-03 / 更新: 2026-12-21</p>
 	</div>
 </div>
 
@@ -223,11 +223,12 @@
 				<tr><th class="nowrap">ファイル</th><th>役割</th><th class="nowrap">呼び出し元イベント</th></tr>
 			</thead>
 			<tbody>
-				<tr><td class="nowrap"><code>session-start.ts</code></td><td>SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（<code>copy</code>・<code>obsidian</code>・<code>resume</code>）。結果を JSON 1 つにまとめ、<code>additionalContext</code> の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01）</td><td class="nowrap">SessionStart</td></tr>
+				<tr><td class="nowrap"><code>session-start.ts</code></td><td>SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（<code>copy</code>・<code>obsidian</code>・<code>resume</code>・<code>remote</code>）。結果を JSON 1 つにまとめ、<code>additionalContext</code> の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01）</td><td class="nowrap">SessionStart</td></tr>
 				<tr><td class="nowrap"><code>copy-session-jsonl.ts</code></td><td>Stop の入口。会話ログを写す（処理は <code>jsonl-copy.ts</code>）。成功は表示せず、失敗だけ表示する</td><td class="nowrap">Stop</td></tr>
 				<tr><td class="nowrap"><code>jsonl-copy.ts</code></td><td>（<code>copy</code>）会話ログ（JSONL）を、プロジェクト直下の <code>etc/history/jsonl/</code> へコピーする。コピー元は <code>transcript_path</code> と同じフォルダの全 <code>*.jsonl</code>。サイズと更新日時が同じものは飛ばす。プロジェクト直下の決め方は、環境変数の詳細仕様の <code>CLAUDE_PROJECT_DIR</code></td><td class="nowrap">（入口から呼ぶ）</td></tr>
 				<tr><td class="nowrap"><code>obsidian-memory.ts</code></td><td>（<code>obsidian</code>）Vault を同期してから、<code>memory/!memory.md</code> と <code>projects/!projects.md</code> を <code>additionalContext</code> として注入する</td><td class="nowrap">（入口から呼ぶ）</td></tr>
 				<tr><td class="nowrap"><code>resume-reminder.ts</code></td><td>（<code>resume</code>）再開（<code>resume</code>）・compact のとき、chat 待受けと cron の張り直しを促す。フックは応答を始められないので、「次の発言を受けたら、本題の前に張り直す」と書く。手順は共通ルールの見出し名で指す（課題 i261025-01）</td><td class="nowrap">（入口から呼ぶ）</td></tr>
+				<tr><td class="nowrap"><code>remote-check.ts</code></td><td>（<code>remote</code>）再開（<code>resume</code>）・compact で、会話の記録（<code>transcript_path</code>）の最後の応答の時刻から 12 時間を超えていれば、<code>git fetch</code> して、追跡ブランチより遅れた件数を知らせる。取り込み（rebase）はしない。fetch の失敗・追跡ブランチが無いときは ⚠️ で知らせる。記録が無いとき・git の管理外では何もしない。fetch は 10 秒で打ち切り、認証の入力待ちをしない</td><td class="nowrap">（入口から呼ぶ）</td></tr>
 <tr><td class="nowrap"><code>guard-bash-sed-awk.ts</code></td><td>Bash のコマンドの区切りごとの先頭語が <code>sed</code>・<code>awk</code> なら deny し、理由に Edit・Read を書く。引数の中の語では止めないが、先頭語が <code>ssh</code> で、引数の中に <code>sed -i</code> (<code>-i.bak</code>・<code>-ni</code>・<code>--in-place</code> を含む) があれば deny する。ssh の <code>sed -i</code> は PowerShell ツールでも見る (手元の <code>sed</code>・<code>awk</code> を止めるのは Bash だけ)（課題 i261025-01・i261113-01）</td><td class="nowrap">PreToolUse（matcher <code>Bash|PowerShell</code>）</td></tr>
 <tr><td class="nowrap"><code>guard-english-before-tool.ts</code></td><td>直前のツールの結果（無ければターンの始め）より後のテキストに、英語だけのかたまりがあれば deny し、理由に、その文を「」で引用して (長ければ先頭 80 字) 「日本語訳を本文に書いてから呼び直す」と書く。1 つ前のツールが通っていれば、そのツールの前の文も読む (フックの時点では同じ応答の文がまだ記録に無いため)。そのように前のツールのときに読めなかった英文 (経路 previous・pending) は、1 度猶予して印を付けるだけにし、次のツールでまだ訳済みが見えなければ止める。直前 (経路 parts) の英文は猶予しない。止めた英文には印を付け、2 度は止めない。英文のあとに、英語だけでないかたまりが 1 つでもあれば、引用していなくても訳済みとして通す (Stop も同じ。直前の訳が、この時点の会話ログに無いことが実測で確かめられたため。決定 445-A・446-A)。猶予の印を置けなければ、猶予せずに止める。止めるときと猶予したときは、そのときの会話ログの様子を <code>english-deny-log.ts</code> で残す。会話ログが読めなければ通す（課題 i261029-01・i261031-01・i261111-04・i261031-08）</td><td class="nowrap">PreToolUse（matcher なし）</td></tr>
 <tr><td class="nowrap"><code>check-choice-numbers.ts</code></td><td>最後の応答に書いた選択肢の番号 (<code>NNN-A</code>。コードの中は除く) が、<code>issue choice next</code> の予約 (<code>~/.ai-agent-tools/numbers/uuid_&lt;uuid&gt;_*/choices/</code>) にも決定 (<code>decisions/</code>) にも無ければ、1 回だけ block して振り直しを促す。2 回目は知らせるだけ。<code>project-uuid.txt</code> の無いプロジェクトでは何もしない（課題 i261111-05）</td><td class="nowrap">Stop</td></tr>
@@ -268,6 +269,10 @@
 				<tr><td>メモリの読み込みに失敗</td><td>❌ Obsidian メモリの読み込みに失敗した: &lt;理由&gt;</td></tr>
 				<tr><td>会話ログのコピーに成功（SessionStart のみ）</td><td>✅ 会話ログを N 件コピーした</td></tr>
 				<tr><td>コピーに失敗</td><td>❌ 会話ログのコピーに失敗した: &lt;理由&gt;</td></tr>
+				<tr><td>12 時間を超える再開で、リモートより遅れていない</td><td>✅ リモートより遅れていない（fetch 済み）</td></tr>
+				<tr><td>12 時間を超える再開で、リモートより遅れている</td><td>🔄 リモートより N 件遅れ（取り込みは未実施。共通ルール「リモートより遅れていたら取り込む」）</td></tr>
+				<tr><td>fetch に失敗</td><td>⚠️ リモートの fetch に失敗した（遅れは確かめていない）: &lt;理由&gt;</td></tr>
+				<tr><td>追跡ブランチが無い</td><td>⚠️ 追跡ブランチが無いため、リモートとの遅れを数えていない</td></tr>
 			</tbody>
 		</table>
 	</div>
@@ -283,8 +288,8 @@
 
 	<h2>settings.json の書き方</h2>
 	<p><code>~/.claude/settings.json</code> の <code>hooks</code> から、このフォルダのファイルを直接呼ぶ。パスはその環境でのこのリポジトリの置き場にする。</p>
-	<pre><code class="language-json">"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy obsidian resume"</code></pre>
-	<p>SessionStart は、この 1 行だけにする。Obsidian を使わない PC では <code>obsidian</code> を外すなど、構成の違いは引数だけで変える。待ち時間の上限（<code>timeout</code>）は 45 秒にする（Vault の同期に最大 25 秒かかるため）。</p>
+	<pre><code class="language-json">"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy obsidian resume remote"</code></pre>
+	<p>SessionStart は、この 1 行だけにする。Obsidian を使わない PC では <code>obsidian</code> を外すなど、構成の違いは引数だけで変える。待ち時間の上限（<code>timeout</code>）は 45 秒にする（Vault の同期に最大 25 秒、<code>remote</code> の fetch に最大 10 秒かかるため）。</p>
 
 	<p>Node は、<code>.ts</code> を直接実行できる版（v22.18.0 以降、または v23.6.0 以降）が要る。手元の v26.10.0 では実測で動いた。</p>
 </section>
