@@ -252,7 +252,7 @@
 	<div class="inner">
 		<h1>環境変数</h1>
 		<p class="lead">このプロジェクトのフックが読む環境変数と、<code>~/.claude/settings.json</code> の <code>env</code> に置いている環境変数の、詳細仕様。いまの姿を書く。</p>
-		<p class="date">📅 作成: 2026-11-01 / 更新: 2026-11-01</p>
+		<p class="date">📅 作成: 2026-11-01 / 更新: 2026-12-21</p>
 	</div>
 </div>
 
@@ -281,6 +281,7 @@
 			<tbody>
 				<tr><td class="nowrap"><code>AI_AGENT_OBSIDIAN_VAULT</code></td><td>利用者</td><td>Windows のユーザ環境変数</td><td>このプロジェクトのフック</td></tr>
 				<tr><td class="nowrap"><code>CLAUDE_PROJECT_DIR</code></td><td>Claude Code</td><td>フックを起動するときに渡す</td><td>このプロジェクトのフック</td></tr>
+				<tr><td class="nowrap"><code>AI_AGENT_WORKTREE_DIR</code></td><td>利用者</td><td>各プロジェクトの <code>.claude/settings.json</code> の <code>env</code></td><td>このプロジェクトのフック</td></tr>
 				<tr><td class="nowrap"><code>CLAUDE_CODE_USE_POWERSHELL_TOOL</code></td><td>利用者</td><td><code>~/.claude/settings.json</code> の <code>env</code></td><td>Claude Code</td></tr>
 				<tr><td class="nowrap"><code>CLAUDE_SUBAGENT_BG_SHELL_MAX_MS</code></td><td>利用者</td><td><code>~/.claude/settings.json</code> の <code>env</code></td><td>Claude Code</td></tr>
 				<tr><td class="nowrap"><code>CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP</code></td><td>利用者</td><td><code>~/.claude/settings.json</code> の <code>env</code></td><td>Claude Code</td></tr>
@@ -290,6 +291,7 @@
 	</div>
 	<ul>
 		<li><code>settings.json</code> の <code>env</code> は、Claude Code が起動するときに読む。書き換えたら、次の起動 ・ 再開から効く</li>
+		<li><code>AI_AGENT_WORKTREE_DIR</code>: 子の worktree の置き場 (例 <code>_wt</code>。プロジェクトの直下からの相対)。<code>guard-worktree-dir.ts</code> が読み、置き場の外に worktree を作る <code>start_session</code> を止める。未設定か、プロジェクトの外を指すときは何もしない (課題 i261221-01)</li>
 		<li>経緯は計画 <a href="../10_plan/p261101-01-環境変数の仕様.html">p261101-01</a> にある</li>
 	</ul>
 </section>
