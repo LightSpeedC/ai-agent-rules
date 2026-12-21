@@ -14,7 +14,7 @@ const HOUR = 60 * 60 * 1000;
 const slow = { timeout: 120000 };
 
 function git(cwd: string, ...args: string[]) {
-	const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
+	const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 'dummy', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 'dummy' };
 	const r = spawnSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd, env, encoding: 'utf8' });
 	if (r.status !== 0) throw new Error(`git ${args.join(' ')} 失敗: ${r.stderr}`);
 	return r.stdout.trim();
