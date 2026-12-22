@@ -46,6 +46,10 @@
 
 <!-- 課題を立てる・読む・状態を変える・閉じる・保管する・課題の番号やファイル名を決める・報告元の確認を待つ・記録を実装に追いつかせるときは、Skill ツールで `light-issue-management` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-issue-management/SKILL.md` を読む。 -->
 
+- **課題を立てる・書き換える前に、`light-issue-management` の本文を読む**。skill の一覧に無ければ、`T:/ai-agent-rules/skills/light-issue-management/SKILL.md` を Read で読む
+- **課題は `issue` コマンドで作る (`issue init`・`issue new`・`issue todo`)。HTML や Markdown を手で書いて作らない**。先に `T:/ai-agent-tools/TOOLS-USAGE.md` の「課題を管理する (issue)」を読む
+- **手書きの課題が残るプロジェクトでは、まねて足さない**。`issue` へ移すかを利用者に聞く
+
 ## 指示された範囲だけを実装する
 
 - **いま作業しているプロジェクトに関するルールだけを変更対象にする**。
