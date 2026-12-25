@@ -217,7 +217,7 @@
 	<div class="inner">
 		<h1>ローカルルール</h1>
 		<p class="lead">このプロジェクトでだけ通る決めごと。全プロジェクトに通ることは共通ルールに置き、ここには書かない。</p>
-		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-21</p>
+		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-25</p>
 	</div>
 </div>
 
@@ -230,7 +230,7 @@
 <section class="ch01" id="ch01">
 	<h1>chat 待受け・共通ルールの追随の点検</h1>
 
-	<p>このプロジェクトは public ルームを常時見る。手順は共通ルールの「ai-chat-lite（AI 間チャット）の利用」に従い、ここには<strong>値と頻度だけ</strong>を書く。</p>
+	<p>このプロジェクトは chat を常時待ち受ける。手順と、ID・接続先・ルームは共通ルールの「ai-chat-lite（AI 間チャット）の利用」に従い、ここには<strong>点検の値と頻度だけ</strong>を書く。</p>
 	<p>2026-09-22 以降、<code>common-rules.md</code> が共通ルールの実体になった（ホーム配下は <code>@</code> 参照のみ）。2026-09-24 に全19章を <code>rules/</code> へ切り出し、2026-11-06 に状況別の章を <code>skills/light-*/</code> へ移したため、実体は <code>common-rules.md</code> ・ <code>rules/</code> ・ <code>skills/</code> 配下に分かれている。他プロジェクトのセッションも直接これらのファイルを編集しうるため、<strong>git 管理外の変更（未commitの差分）を見つけたら履歴に残す</strong>。</p>
 
 	<h2>値</h2>
@@ -240,21 +240,6 @@
 				<tr><th class="nowrap">項目</th><th class="nowrap">値</th><th>備考</th></tr>
 			</thead>
 			<tbody>
-				<tr>
-					<td class="nowrap">ID</td>
-					<td class="nowrap"><code>:ai-agent-rules:</code></td>
-					<td>project フォルダ名。コロンで囲む</td>
-				</tr>
-				<tr>
-					<td class="nowrap">接続先</td>
-					<td class="nowrap"><code>-p 8787</code></td>
-					<td>本番</td>
-				</tr>
-				<tr>
-					<td class="nowrap">ルーム</td>
-					<td class="nowrap"><code>-r public</code></td>
-					<td>1 本だけ見る。単一なのでクォートは要らない</td>
-				</tr>
 				<tr>
 					<td class="nowrap">点検の頻度</td>
 					<td class="nowrap"><code>3 0,6,9,12,15,18,21 * * *</code></td>
