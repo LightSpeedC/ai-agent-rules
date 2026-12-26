@@ -8,7 +8,7 @@
 	{ "event": "PreToolUse", "matcher": "Bash|PowerShell|Write|Edit", "script": "guard-screen-capture.ts", "timeout": 15, "statusMessage": "画面の範囲を撮る呼び出しが無いか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Edit|Write", "script": "guard-utc-in-record.ts", "timeout": 15, "statusMessage": "作業記録に UTC の時刻が無いか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Edit|Write", "script": "guard-generated-md.ts", "timeout": 15, "statusMessage": "生成物の .md を直接書き換えていないか確かめ中..." },
-	{ "event": "PreToolUse", "matcher": "mcp__ccd_session__start_session", "script": "guard-worktree-dir.ts", "timeout": 15, "statusMessage": "worktree の置き場を確かめ中...", "pending": "i261221-01" },
+	{ "event": "PreToolUse", "matcher": "mcp__ccd_session__start_session", "script": "guard-worktree-dir.ts", "timeout": 15, "statusMessage": "worktree の置き場を確かめ中..." },
 	{ "event": "PostToolUse", "matcher": "Write", "script": "convert-after-write.ts", "timeout": 45, "statusMessage": "文字コードを揃え中..." },
 	{ "event": "UserPromptSubmit", "script": "stop-cron-on-halt.ts", "timeout": 15, "statusMessage": "止める指示か確かめ中..." },
 	{ "event": "UserPromptSubmit", "script": "remind-title-color.ts", "timeout": 15, "statusMessage": "タイトルの色を促し中..." },
