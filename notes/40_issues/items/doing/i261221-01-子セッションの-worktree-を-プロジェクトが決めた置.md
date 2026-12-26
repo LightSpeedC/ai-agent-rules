@@ -18,3 +18,4 @@ confirmed: false
 - [未] settings.json の PreToolUse に登録し、実際の起動で deny されることと env が渡ることを確かめる
 - [未] file-manager に使い方 (env の指定) を伝え、確認の返事をもらう。やらないこと: hand_off_to_session・EnterWorktree・Agent の isolation
 - [済] settings.json の PreToolUse に登録した (決定 513-A、12/26 Leo)。登録したコマンドの試走では、置き場を _wt にすると deny、無ければ何も出さない
+- [着手] file-manager に使い方を伝えた (12/26 m261226-18)。実際の起動で止まるかの確認の返事を待つ
