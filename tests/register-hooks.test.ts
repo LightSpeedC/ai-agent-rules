@@ -11,7 +11,7 @@ import { run, type RunOptions } from '../tools/10_setup/register-hooks.ts';
 const root = realpathSync.native(resolve(import.meta.dirname, '..')).replaceAll('\\', '/');
 const base = join(root, 'tmp', `register-hooks-test-${process.pid}-${Date.now()}`);
 const DIR = 'tools/80_ops/claude-hooks';
-const SECRET = 'dummy-secret-0123456789';
+const MARKER = 'dummy-0123456789';
 let n = 0;
 let dir = '';
 let settings = '';
@@ -37,10 +37,10 @@ function hook(script: string, more: Json = {}): Json {
 // remind-choice-number.ts だけが足りない設定
 function full(): Json {
 	return {
-		env: { DUMMY_TOKEN: SECRET },
+		env: { DUMMY_VALUE: MARKER },
 		hooks: {
 			PreToolUse: [
-				{ matcher: 'Bash', hooks: [{ type: 'command', command: `other-tool --token ${SECRET}` }] },
+				{ matcher: 'Bash', hooks: [{ type: 'command', command: `other-tool --token ${MARKER}` }] },
 				{ matcher: 'Bash|PowerShell', hooks: [hook('guard-bash-cd.ts', { statusMessage: '確かめ中' })] },
 			],
 			UserPromptSubmit: [{ hooks: [hook('remind-title-color.ts')] }],
@@ -58,7 +58,7 @@ function call(args: string[] = [], opts: RunOptions = {}): { code: number; out: 
 	const lines: string[] = [];
 	const code = run(['--settings', settings, '--list', list, ...args], (s) => lines.push(s), opts);
 	const out = lines.join('\n');
-	assert.ok(!out.includes(SECRET), `設定の中の値が表示された: ${out}`);
+	assert.ok(!out.includes(MARKER), `設定の中の値が表示された: ${out}`);
 	return { code, out };
 }
 
@@ -165,7 +165,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 
 	test('timeout・引数・statusMessage の違いは、項目の名前だけを知らせて変えない', slow, () => {
 		const s = full();
-		Object.assign(s.hooks.PreToolUse[1].hooks[0], { timeout: 99, statusMessage: SECRET, command: cmd('guard-bash-cd.ts', SECRET) });
+		Object.assign(s.hooks.PreToolUse[1].hooks[0], { timeout: 99, statusMessage: MARKER, command: cmd('guard-bash-cd.ts', MARKER) });
 		put(s);
 		const r = call();
 		assert.equal(r.code, 1, r.out);
@@ -255,7 +255,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 	});
 
 	test('設定が無い・空・壊れた JSON・hooks の形が違うときは、値を出さずに終了コード 1 で、何も作らない', slow, () => {
-		const bad = ['', `{ "k": "${SECRET}" oops`, '[]', '{"hooks": null}', '{"hooks": []}', '{"hooks": {"Stop": {}}}', '{"hooks": {"Stop": [{}]}}'];
+		const bad = ['', `{ "k": "${MARKER}" oops`, '[]', '{"hooks": null}', '{"hooks": []}', '{"hooks": {"Stop": {}}}', '{"hooks": {"Stop": [{}]}}'];
 		for (const text of bad) {
 			put(text);
 			const r = call(['--apply']);
@@ -269,7 +269,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 
 	test('command の無い種類のフックは飛ばす', slow, () => {
 		const s = full();
-		s.hooks.Stop = [{ hooks: [{ type: 'prompt', prompt: SECRET }] }];
+		s.hooks.Stop = [{ hooks: [{ type: 'prompt', prompt: MARKER }] }];
 		put(s);
 		assert.equal(call().code, 0);
 	});
@@ -291,7 +291,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 	test('名前の変更に失敗したら、元は無傷で、一時ファイルを残さない', slow, () => {
 		const before = readFileSync(settings);
 		const rename = () => {
-			throw Object.assign(new Error(SECRET), { code: 'EPERM' });
+			throw Object.assign(new Error(MARKER), { code: 'EPERM' });
 		};
 		const r = call(['--apply'], { rename });
 		assert.equal(r.code, 1, r.out);
@@ -365,7 +365,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 		];
 		for (const command of odd) {
 			const s = full();
-			s.hooks.UserPromptSubmit.push({ hooks: [{ type: 'command', command: `${command} ${SECRET}` }] });
+			s.hooks.UserPromptSubmit.push({ hooks: [{ type: 'command', command: `${command} ${MARKER}` }] });
 			put(s);
 			const before = readFileSync(settings);
 			const r = call(['--apply']);
@@ -396,7 +396,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 
 	test('一覧に無い欄 (async 等) が登録にあれば、欄の名前だけを知らせる', slow, () => {
 		const s = full();
-		s.hooks.UserPromptSubmit[0].hooks[0].async = SECRET;
+		s.hooks.UserPromptSubmit[0].hooks[0].async = MARKER;
 		put(s);
 		const r = call();
 		assert.equal(r.code, 0, r.out);
@@ -433,7 +433,7 @@ describe('register-hooks（足りないフックの登録だけを足す）', ()
 		const r = spawnSync('node', [join(root, 'tools/10_setup/register-hooks.ts'), '--settings', settings], { encoding: 'utf8', timeout: 30000 });
 		assert.equal(r.status, 1, r.stdout + r.stderr);
 		assert.match(r.stdout, /足りない/);
-		assert.ok(!(r.stdout + r.stderr).includes(SECRET));
+		assert.ok(!(r.stdout + r.stderr).includes(MARKER));
 	});
 });
 
