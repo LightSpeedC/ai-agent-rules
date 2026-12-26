@@ -1,8 +1,8 @@
 # Claude フック
 
-Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.claude/settings.json` がこのフォルダのファイルを直接指すので、コピーは要らない。
+Claude Code のフックを TypeScript で持つ。`~/.claude/settings.json` がこのフォルダのファイルを直接指すので、コピーは要らない。
 
-> 📅 作成: 2026-10-03 / 更新: 2026-12-21
+> 📅 作成: 2026-10-03 / 更新: 2026-12-26
 
 [README](../../../README.md)
 
@@ -19,7 +19,7 @@ Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.
 | `resume-reminder.ts` | （`resume`）再開（`resume`）・compact のとき、chat 待受けと cron の張り直しを促す。フックは応答を始められないので、「次の発言を受けたら、本題の前に張り直す」と書く。手順は共通ルールの見出し名で指す（課題 i261025-01） | （入口から呼ぶ） |
 | `remote-check.ts` | （`remote`）再開（`resume`）・compact で、会話の記録（`transcript_path`）の最後の応答の時刻から 12 時間を超えていれば、`git fetch` して、追跡ブランチより遅れた件数を知らせる。取り込み（rebase）はしない。fetch の失敗・追跡ブランチが無いときは ⚠️ で知らせる。記録が無いとき・git の管理外では何もしない。fetch は 10 秒で打ち切り、認証の入力待ちをしない | （入口から呼ぶ） |
 | `guard-bash-sed-awk.ts` | Bash のコマンドの区切りごとの先頭語が `sed`・`awk` なら deny し、理由に Edit・Read を書く。引数の中の語では止めないが、先頭語が `ssh` で、引数の中に `sed -i` (`-i.bak`・`-ni`・`--in-place` を含む) があれば deny する。ssh の `sed -i` は PowerShell ツールでも見る (手元の `sed`・`awk` を止めるのは Bash だけ)（課題 i261025-01・i261113-01） | PreToolUse（matcher `Bash\|PowerShell`） |
-| `guard-english-before-tool.ts` | 直前のツールの結果（無ければターンの始め）より後のテキストに、英語だけのかたまりがあれば deny し、理由に、その文を「」で引用して (長ければ先頭 80 字) 「日本語訳を本文に書いてから呼び直す」と書く。1 つ前のツールが通っていれば、そのツールの前の文も読む (フックの時点では同じ応答の文がまだ記録に無いため)。そのように前のツールのときに読めなかった英文 (経路 previous・pending) は、1 度猶予して印を付けるだけにし、次のツールでまだ訳済みが見えなければ止める。直前 (経路 parts) の英文は猶予しない。止めた英文には印を付け、2 度は止めない。英文のあとに、英語だけでないかたまりが 1 つでもあれば、引用していなくても訳済みとして通す (Stop も同じ。直前の訳が、この時点の会話ログに無いことが実測で確かめられたため。決定 445-A・446-A)。猶予の印を置けなければ、猶予せずに止める。止めるときと猶予したときは、そのときの会話ログの様子を `english-deny-log.ts` で残す。会話ログが読めなければ通す（課題 i261029-01・i261031-01・i261111-04・i261031-08） | PreToolUse（matcher なし） |
+| `guard-english-before-tool.ts` | 直前のツールの結果（無ければターンの始め）より後のテキストに、英語だけのかたまりがあれば deny し、理由に、その文を「」で引用して (長ければ先頭 80 字) 「日本語訳を本文に書いてから呼び直す」と書く。1 つ前のツールが通っていれば、そのツールの前の文も読む (フックの時点では同じ応答の文がまだ記録に無いため)。そのように前のツールのときに読めなかった英文 (経路 previous・pending) は、1 度猶予して印を付けるだけにし、次のツールでまだ訳済みが見えなければ止める。直前 (経路 parts) の英文は猶予しない。止めた英文には印を付け、2 度は止めない。英文のあとに、英語だけでないかたまりが 1 つでもあれば、引用していなくても訳済みとして通す (Stop も同じ。直前の訳が、この時点の会話ログに無いことが実測で確かめられたため。決定 445-A・446-A)。猶予の印を置けなければ、猶予せずに止める。止めるときと猶予したときは、そのときの会話ログの様子を `english-deny-log.ts` で残す。会話ログが読めなければ通す（課題 i261029-01・i261031-01・i261111-04・i261031-08） | PreToolUse |
 | `check-choice-numbers.ts` | 最後の応答に書いた選択肢の番号 (`NNN-A`。コードの中は除く) が、`issue choice next` の予約 (`~/.ai-agent-tools/numbers/uuid_<uuid>_*/choices/`) にも決定 (`decisions/`) にも無ければ、1 回だけ block して振り直しを促す。2 回目は知らせるだけ。`project-uuid.txt` の無いプロジェクトでは何もしない（課題 i261111-05） | Stop |
 | `check-leftover-processes.ts` | このセッションが起こした `tail`・`grep`・見張りの形の powershell (`-Wait`・`-Tail`・`while`・`Start-Sleep`) が残っていれば、1 回だけ block して止めるよう促す。`tail` は `-f`・`-F`・`--follow` 付き、`grep` は `--line-buffered` 付きだけを見張りとみなす (パイプの途中の使い捨てを拾わないため)。本体 (claude-code の claude.exe) の子孫と、コマンド行にセッション ID を含む孤児を見る。親のいない見張りのうち、このセッションの本体より後に起きたものは、「別のセッションのものかもしれない」と 1 回だけ知らせる。親子と起動時刻は、共有 CLI の `psls --json` で取る（課題 i261111-06・i261114-04・i261111-08） | Stop |
 | `guard-commit-after-failed-edit.ts` | git commit の前に会話ログを読み、失敗したままの Edit・Write があれば deny し、理由にファイル名と解き方を書く。印は、失敗の後の同じファイルへの Edit・Write か Read が通れば解ける。通った commit より前の失敗は見ない。入力に作業の置き場 (`cwd`) があれば、その外のパスの失敗は数えない (worktree の子が親の checkout のパスで失敗しても止まらない)。フックが動く時点でディスクに無いパス・フォルダを指すパスの失敗も数えない (Read も Edit も通せず、印が解けずに commit が全部止まるため)。会話ログが読めなければ通す（課題 i261101-01・i261114-02・i261119-02） | PreToolUse（matcher `Bash\|PowerShell`） |
@@ -29,14 +29,19 @@ Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.
 | `guard-generated-md.ts` | `.md` への Write・Edit で、同じフォルダに同じ名前の `.html`（正本）があれば deny し、正本を直して html2md で作り直すよう理由に書く。`.html` が無い `.md`（手で書く Markdown）は通す。入力が読めなければ通す（課題 i261108-03） | PreToolUse（matcher `Edit\|Write`） |
 | `guard-git-add-all.ts` | Bash・PowerShell の `git add -A`・`--all`・`.` と `git commit -a`、`-- <パス>` でファイルを名指ししない `git commit` を deny し、名指しするよう理由に書く。引用符の中 (コミットメッセージ) の語は見ない（課題 i261109-01） | PreToolUse（matcher `Bash\|PowerShell`） |
 | `guard-bash-cd.ts` | Bash の `cd`・`pushd` を deny し、絶対パスか `git -C` を使うよう理由に書く。`cd X && git …` の形は、書き直した `git -C X …` を理由に添える。直前にも止めていれば、理由の頭に「直前にも止めた」を足す (`repeat-note.ts`)。引用符の中の語は見ない。PowerShell は見ない（課題 i261109-02 ・ i261218-01） | PreToolUse（matcher `Bash\|PowerShell`） |
-| `guard-worktree-dir.ts` | 環境変数 `AI_AGENT_WORKTREE_DIR` (例 `_wt`) のあるプロジェクトで、`start_session` が置き場の外に worktree を作る (`use_worktree: true`、または省略で呼び元が worktree の中) か、`.claude/worktrees/` の下で動くとき deny し、`git worktree add` と正しい指定を示す。提案カードを始めるだけの呼び出し (`proposal_id` のみ)・題だけの offer・cloud・ssh・別のプロジェクトは通す。`hand_off_to_session`・`EnterWorktree`・`Agent` の `isolation` は対象外。`settings.json` への登録はまだ（課題 i261221-01） | PreToolUse（matcher `mcp__ccd_session__start_session`） |
+| `guard-worktree-dir.ts` | 環境変数 `AI_AGENT_WORKTREE_DIR` (例 `_wt`) のあるプロジェクトで、`start_session` が置き場の外に worktree を作る (`use_worktree: true`、または省略で呼び元が worktree の中) か、`.claude/worktrees/` の下で動くとき deny し、`git worktree add` と正しい指定を示す。提案カードを始めるだけの呼び出し (`proposal_id` のみ)・題だけの offer・cloud・ssh・別のプロジェクトは通す。`hand_off_to_session`・`EnterWorktree`・`Agent` の `isolation` は対象外。登録するかは未定（`claude-hooks.json` の `pending`、課題 i261221-01） | PreToolUse（matcher `mcp__ccd_session__start_session`） |
 | `stop-cron-on-halt.ts` | 発言に「止めて」「止める」「中断」「ストップ」「区切りで止」があれば、`additionalContext` に、作業全体を止める指示なら CronList で確かめて CronDelete で消す・再び張るのは再開の指示のあと・特定のものを止める指示や止めることの説明なら消さない、と差し込む。「止めてよい」「止めても構わない」等の許可の言い回しは、先に取り除いて判定する。入力が読めない・prompt が無いときは何も出さない（課題 i261103-01） | UserPromptSubmit |
 | `remind-title-color.ts` | 発言を受けるたびに、`additionalContext` に、セッションのタイトルの状態の色 (🟢🔴🟡🔵) を `set_session_title` で付け替えるよう 1 行で差し込む (利用者が設定したタイトルは変えず、先頭に色、末尾に短い状況だけを足す。絵文字の直後に空白を置かない。🟠🟣🟤は、プロジェクトが決めた役割の色なので替えない)。止めない。入力が読めない・prompt が無いときは何も出さない（課題 i261114-01、決定 422-A） | UserPromptSubmit |
 | `repeat-note.ts` | `repeatedRecently(kind, transcriptPath)`。同じ型を、会話ログ単位で 3 分以内にもう一度止めるかを調べ、呼んだ時刻を一時フォルダ (`CLAUDE_REPEAT_GUARD_DIR` で変える) に残す。`guard-bash-cd.ts` と `guard-generated-md.ts` が、再試行のときに理由の頭へ「直前にも止めた」を足すために使う。止める条件は変えない。会話ログの場所が無い・状態を書けないときは、再試行とみなさない（課題 i261218-01、決定 i261105-01-d14） | （各フックから呼ぶ） |
-| `remind-choice-number.ts` | 発言を受けるたびに、`additionalContext` に、`issue choice next` で予約した選択肢の番号の最大 (予約が無ければ、決定に出てくる番号の最大。旧い連番は予約があれば数えない) を、`issue choice next` で取るよう添えて差し込む。番号は予約しない。`project-uuid.txt` が無いプロジェクト・cwd や prompt が無いとき・入力が読めないときは何も出さない。`settings.json` の UserPromptSubmit に、12/18 に登録した（課題 i261218-02、決定 i261105-01-d15） | UserPromptSubmit |
+| `remind-choice-number.ts` | 発言を受けるたびに、`additionalContext` に、`issue choice next` で予約した選択肢の番号の最大 (予約が無ければ、決定に出てくる番号の最大。旧い連番は予約があれば数えない) を、`issue choice next` で取るよう添えて差し込む。番号は予約しない。`project-uuid.txt` が無いプロジェクト・cwd や prompt が無いとき・入力が読めないときは何も出さない。`settings.json` の UserPromptSubmit に登録する（課題 i261218-02、決定 i261105-01-d15） | UserPromptSubmit |
+| `sync-obsidian-vault.ts` | Obsidian Vault の日誌の追記を促し、`safe-push` で同期する。日誌の最後の追記から 6 時間以上空いていれば、1 回だけ追記を促す（課題 i261018-01） | Stop |
+| `require-japanese.ts` | 最後の応答が英語だけなら、日本語で書き直させる。書き直させるのは 1 回まで | Stop |
+| `handoff-reminder.ts` | 会話の記録が 50 MB 以上になったら、引継ぎの提案を 1 回だけ促す（課題 i261103-02） | Stop |
 | `japanese-check.ts` | 英語の判定 `isEnglishOnly`。コードブロック・コードスパン・URL・パスを除き、英字が 20 字以上で、日本語の字の数が英語の語の数より少なければ英語とみなす（課題 i261031-01）。`require-japanese.ts`（Stop）と `guard-english-before-tool.ts` が使う。`quoteEnglish` は、英語だけのかたまりを「」で囲んで並べ、止めるときの理由に添える (Stop も PreToolUse も。課題 i261111-04) | （各フックから呼ぶ） |
+| `vault.ts` | Obsidian Vault の場所・プロジェクトの名前・`safe-push` の呼び出しと、失敗の文 | （各フックから呼ぶ） |
+| `jst.ts` | JST の日時の書式 | （各フックから呼ぶ） |
 | `english-deny-log.ts` | `guard-english-before-tool.ts` が英文で止めるとき、止めた時点の様子を 1 回 1 ファイルで `etc/english-deny-logs/` (Git 管理外。`CLAUDE_ENGLISH_LOG_DIR` で差し替え) に残す。時刻 (JST)・`tool_use_id`・会話ログの総行数・読んだ文と経路 (previous・pending・parts)・止めた英文・会話ログの末尾 20 行 (テキストは 4000 字まで。cwd や結果の中身は入れない)。新しい 50 件だけ残す。「訳を書いた直後に前の英文で止まる」原因 (止めた時点で訳がログに無かったか) を確かめるための記録で、残せなくても止める動きは変えない（決定 441-A、課題 i261031-08） | （guard-english-before-tool.ts から呼ぶ） |
-| `convert-after-write.ts` | Write で書いた ps1・html・cmd・bat を、`convert-encoding` で文字コードと改行を揃える（ps1 → ps1、html → html、cmd・bat → cmd）。成功は無表示、失敗は ❌ で書き換えなしを知らせる（依頼 #1672） | PostToolUse（matcher: Write） |
+| `convert-after-write.ts` | Write で書いた ps1・html・cmd・bat を、`convert-encoding` で文字コードと改行を揃える（ps1 → ps1、html → html、cmd・bat → cmd）。成功は無表示、失敗は ❌ で書き換えなしを知らせる（依頼 #1672） | PostToolUse（matcher `Write`） |
 
 標準モジュール（`node:fs`・`node:path`）だけで書いてある。`node` でも `bun run` でも同じファイルが動き、切り替え用のラッパーは持たない。
 
@@ -79,6 +84,8 @@ Claude Code のフック（SessionStart・Stop）を TypeScript で持つ。`~/.
 ```
 
 SessionStart は、この 1 行だけにする。Obsidian を使わない PC では `obsidian` を外すなど、構成の違いは引数だけで変える。待ち時間の上限（`timeout`）は 45 秒にする（Vault の同期に最大 25 秒、`remote` の fetch に最大 10 秒かかるため）。
+
+登録すべきフックの一覧は `tools/10_setup/claude-hooks.json`。`node tools/10_setup/register-hooks.ts` で、足りない登録を見られる。`--apply` を付けると、足りない分だけを足す（既にある登録は変えない）。書く前の設定は、同じフォルダに控える。控えには API キーも入るので、要らなくなったら消す。フックを足したら、一覧とこの表の両方に書く（食い違うと試験が落ちる）。
 
 Node は、`.ts` を直接実行できる版（v22.18.0 以降、または v23.6.0 以降）が要る。手元の v26.10.0 では実測で動いた。
 

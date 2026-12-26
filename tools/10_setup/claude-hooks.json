@@ -1,0 +1,23 @@
+[
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-bash-sed-awk.ts", "timeout": 15, "statusMessage": "コマンドを確かめ中..." },
+	{ "event": "PreToolUse", "script": "guard-english-before-tool.ts", "timeout": 15 },
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-commit-after-failed-edit.ts", "timeout": 15, "statusMessage": "失敗した Edit が無いか確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-git-add-all.ts", "timeout": 15, "statusMessage": "一括の git add・名指しの無い commit が無いか確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-bash-cd.ts", "timeout": 15, "statusMessage": "Bash の cd が無いか確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-handoff-delete.ts", "timeout": 15, "statusMessage": "引継ぎの復唱を確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell|Write|Edit", "script": "guard-screen-capture.ts", "timeout": 15, "statusMessage": "画面の範囲を撮る呼び出しが無いか確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "Edit|Write", "script": "guard-utc-in-record.ts", "timeout": 15, "statusMessage": "作業記録に UTC の時刻が無いか確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "Edit|Write", "script": "guard-generated-md.ts", "timeout": 15, "statusMessage": "生成物の .md を直接書き換えていないか確かめ中..." },
+	{ "event": "PreToolUse", "matcher": "mcp__ccd_session__start_session", "script": "guard-worktree-dir.ts", "timeout": 15, "statusMessage": "worktree の置き場を確かめ中...", "pending": "i261221-01" },
+	{ "event": "PostToolUse", "matcher": "Write", "script": "convert-after-write.ts", "timeout": 45, "statusMessage": "文字コードを揃え中..." },
+	{ "event": "UserPromptSubmit", "script": "stop-cron-on-halt.ts", "timeout": 15, "statusMessage": "止める指示か確かめ中..." },
+	{ "event": "UserPromptSubmit", "script": "remind-title-color.ts", "timeout": 15, "statusMessage": "タイトルの色を促し中..." },
+	{ "event": "UserPromptSubmit", "script": "remind-choice-number.ts", "timeout": 15, "statusMessage": "選択肢の番号を添え中..." },
+	{ "event": "SessionStart", "script": "session-start.ts", "args": "copy obsidian resume remote", "argsVary": true, "timeout": 45, "statusMessage": "会話ログの写し・Obsidianメモリ・再開の確認中..." },
+	{ "event": "Stop", "script": "check-choice-numbers.ts", "timeout": 15, "statusMessage": "選択肢の番号を確かめ中..." },
+	{ "event": "Stop", "script": "check-leftover-processes.ts", "timeout": 20, "statusMessage": "残った見張りのプロセスを確かめ中..." },
+	{ "event": "Stop", "script": "copy-session-jsonl.ts", "timeout": 15, "statusMessage": "会話ログをetc/history/jsonl/へコピー中..." },
+	{ "event": "Stop", "script": "sync-obsidian-vault.ts", "timeout": 30, "statusMessage": "Obsidian Vault を同期中..." },
+	{ "event": "Stop", "script": "require-japanese.ts", "timeout": 15, "statusMessage": "応答の言語を確かめ中..." },
+	{ "event": "Stop", "script": "handoff-reminder.ts", "timeout": 15, "statusMessage": "引継ぎの目安を確かめ中..." }
+]

@@ -41,7 +41,7 @@ export function projectName(input: HookInput): string {
 // 終了コード: 0 成功・ロックで飛ばした / 1 失敗 / 3 衝突 / 4 push 失敗 / 5 引数の誤り（2 は使わない）
 export function safePush(vault: string): { code: number | null; output: string } {
 	const quoted = '"' + vault.replace(/"/g, '') + '"';
-	// timeout は固まったことに気づく唯一の手段（同期 API は待ちを止めるため）。SessionStart の timeout（30 秒）より短くする
+	// timeout は固まったことに気づく唯一の手段（同期 API は待ちを止めるため）。SessionStart の timeout（45 秒）より短くする
 	const r = spawnSync(`safe-push ${quoted} --all`, { shell: true, encoding: 'utf8', timeout: 25000 });
 	const output = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
 	return { code: r.error ? null : r.status, output: masked(output) };
