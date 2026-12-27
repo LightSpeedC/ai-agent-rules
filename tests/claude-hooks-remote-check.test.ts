@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { remoteCheck } from '../tools/80_ops/claude-hooks/remote-check.ts';
 
 // 決定 509-A: 再開で、前回の応答から 12 時間を超えていたら、fetch して遅れた件数を出す（取り込みはしない）
 // フック本体は session-start.ts の引数 remote。テストは本番のリポジトリ・~/.claude に触れず、tmp/ の一時リポジトリで動かす
@@ -13,6 +14,8 @@ const entry = join(hooksDir, 'session-start.ts');
 const base = join(root, 'tmp', 'remote-check-test', String(Date.now()));
 const HOUR = 60 * 60 * 1000;
 const slow = { timeout: 120000 };
+// 本番の上限 (手元 3 秒・fetch 10 秒) では、PC が重いと時間切れになる。出す文だけを見る試験は、上限を延ばして直接呼ぶ。入口からの道は 1 件で見る
+const LONG = { local: 60_000, fetch: 60_000 };
 
 function git(cwd: string, ...args: string[]) {
 	const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 'dummy', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 'dummy' };
@@ -74,19 +77,26 @@ describe('remote-check（再開時の fetch と遅れた件数の案内）', () 
 	});
 
 	test('遅れていなければ ✅ を出す', slow, () => {
-		const out = runRemote(resume(work, transcript('zero.jsonl', 13 * HOUR)));
-		assert.match(out.systemMessage, /✅.*遅れていない/);
+		const out = remoteCheck(resume(work, transcript('zero.jsonl', 13 * HOUR)), LONG);
+		assert.match(out?.message ?? '', /✅.*遅れていない/);
 	});
 
 	test('12 時間を超えていれば fetch し、遅れた件数を出す（取り込みはしない）', slow, () => {
 		commit(other, 'b.txt');
 		git(other, 'push', 'origin', 'develop');
 		const remoteSha = git(other, 'rev-parse', 'HEAD');
-		const out = runRemote(resume(work, transcript('old.jsonl', 13 * HOUR)));
-		assert.match(out.systemMessage, /🔄.*1 件遅れ/);
-		assert.match(out.hookSpecificOutput.additionalContext, /1 件遅れ/);
+		const out = remoteCheck(resume(work, transcript('old.jsonl', 13 * HOUR)), LONG);
+		assert.match(out?.message ?? '', /🔄.*1 件遅れ/);
 		assert.equal(git(work, 'rev-parse', 'upstream/develop'), remoteSha);
 		assert.notEqual(git(work, 'rev-parse', 'HEAD'), remoteSha);
+	});
+
+	// 入口は本番の上限で動くので、PC が重いと時間切れの文になる。どの文でも、画面と会話の両方に同じ文が届くことを見る
+	test('入口 (session-start.ts remote) から、結果が画面と会話の両方に届く', slow, () => {
+		const out = runRemote(resume(work, transcript('entry.jsonl', 13 * HOUR)));
+		const said = /(リモートより 1 件遅れ|確かめられなかった)/.exec(out.systemMessage)?.[1];
+		assert.ok(said, out.systemMessage);
+		assert.ok(out.hookSpecificOutput.additionalContext.includes(said), out.hookSpecificOutput.additionalContext);
 	});
 
 	test('12 時間以内なら fetch せず、何も出さない', slow, () => {
@@ -98,8 +108,8 @@ describe('remote-check（再開時の fetch と遅れた件数の案内）', () 
 	});
 
 	test('compact でも、12 時間を超えていれば確かめる', slow, () => {
-		const out = runRemote(resume(work, transcript('compact.jsonl', 13 * HOUR), 'compact'));
-		assert.match(out.systemMessage, /件遅れ/);
+		const out = remoteCheck(resume(work, transcript('compact.jsonl', 13 * HOUR), 'compact'), LONG);
+		assert.match(out?.message ?? '', /件遅れ/);
 	});
 
 	test('新規（startup）・記録なし・transcript_path なしでは、何も出さない', slow, () => {
@@ -111,23 +121,42 @@ describe('remote-check（再開時の fetch と遅れた件数の案内）', () 
 	test('git の管理外のフォルダでは、何も出さない', slow, () => {
 		const notRepo = join(base, 'not-repo');
 		mkdirSync(notRepo, { recursive: true });
-		assert.equal(runRemote(resume(notRepo, transcript('n.jsonl', 13 * HOUR))), undefined);
+		// tmp/ の上にある本番のリポジトリを、git に探させない
+		process.env.GIT_CEILING_DIRECTORIES = base;
+		try {
+			assert.equal(remoteCheck(resume(notRepo, transcript('n.jsonl', 13 * HOUR)), LONG), null);
+		} finally {
+			delete process.env.GIT_CEILING_DIRECTORIES;
+		}
 	});
 
 	test('追跡ブランチが無ければ ⚠️ で知らせる', slow, () => {
 		const lone = join(base, 'lone');
 		git(base, 'init', '-b', 'develop', lone);
 		commit(lone, 'a.txt');
-		const out = runRemote(resume(lone, transcript('l.jsonl', 13 * HOUR)));
-		assert.match(out.systemMessage, /⚠️.*追跡ブランチが無い/);
+		const out = remoteCheck(resume(lone, transcript('l.jsonl', 13 * HOUR)), LONG);
+		assert.match(out?.message ?? '', /⚠️.*追跡ブランチが無い/);
 	});
 
 	test('fetch に失敗したら ⚠️ で知らせる（遅れていないとは言わない）', slow, () => {
 		const broken = join(base, 'broken');
 		git(base, 'clone', '-b', 'develop', bare, broken);
 		git(broken, 'remote', 'set-url', 'origin', join(base, 'nowhere.git'));
-		const out = runRemote(resume(broken, transcript('f.jsonl', 13 * HOUR)));
-		assert.match(out.systemMessage, /⚠️.*fetch に失敗/);
-		assert.doesNotMatch(out.systemMessage, /遅れていない/);
+		const out = remoteCheck(resume(broken, transcript('f.jsonl', 13 * HOUR)), LONG);
+		assert.match(out?.message ?? '', /⚠️.*fetch に失敗/);
+		assert.doesNotMatch(out?.message ?? '', /遅れていない/);
+	});
+
+	// i261221-02: 重い PC で git が上限を超えると、管理外とみなして黙るか、「追跡ブランチが無い」と誤って出していた。
+	// 上限を 1 ミリ秒にして、本物の git を必ず時間切れにする
+	test('手元の git が時間切れなら、確かめられなかったと ⚠️ で知らせる（黙らない・追跡ブランチが無いと言わない）', slow, () => {
+		const out = remoteCheck(resume(work, transcript('t.jsonl', 13 * HOUR)), { local: 1, fetch: 10_000 });
+		assert.match(out?.message ?? '', /⚠️.*時間切れ.*確かめられなかった/);
+		assert.doesNotMatch(out?.message ?? '', /追跡ブランチが無い/);
+	});
+
+	test('fetch が時間切れなら、確かめられなかったと ⚠️ で知らせる', slow, () => {
+		const out = remoteCheck(resume(work, transcript('tf.jsonl', 13 * HOUR)), { local: 60_000, fetch: 1 });
+		assert.match(out?.message ?? '', /⚠️.*時間切れ.*確かめられなかった/);
 	});
 });

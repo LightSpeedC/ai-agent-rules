@@ -8,14 +8,19 @@ import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { type HookInput, masked } from './vault.ts';
 
 const GAP_MS = 12 * 60 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 10_000;
-const LOCAL_TIMEOUT_MS = 3_000;
+// git の 1 回ごとの上限（ミリ秒）。試験は、PC の重さに左右されないよう、引数で変える
+const LIMITS = { local: 3_000, fetch: 10_000 };
 // 記録は大きくなるので、末尾だけを読む
 const TAIL_BYTES = 4 * 1024 * 1024;
 
-function git(cwd: string, args: string[], timeout: number = LOCAL_TIMEOUT_MS) {
+// 時間切れは status が null になり、ただの失敗（管理外・追跡ブランチなし）と見分けがつかない。投げて、呼ぶ側で 1 つの文にする（課題 i261221-02）
+class GitTimeout extends Error {}
+
+function git(cwd: string, args: string[], timeout: number) {
 	const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' };
-	return spawnSync('git', args, { cwd, env, encoding: 'utf8', timeout, windowsHide: true });
+	const r = spawnSync('git', args, { cwd, env, encoding: 'utf8', timeout, windowsHide: true });
+	if ((r.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') throw new GitTimeout(args[0]);
+	return r;
 }
 
 // 記録の末尾から、最後の応答の時刻（ミリ秒）を探す。無ければ null
@@ -47,24 +52,33 @@ function lastReplyAt(path: string): number | null {
 	return null;
 }
 
-export function remoteCheck(input: HookInput): { message: string } | null {
+export function remoteCheck(input: HookInput, limits: { local: number; fetch: number } = LIMITS): { message: string } | null {
+	try {
+		return check(input, limits);
+	} catch (e) {
+		if (!(e instanceof GitTimeout)) throw e;
+		return { message: `⚠️ git が時間切れになり（git ${e.message}）、リモートとの遅れを確かめられなかった` };
+	}
+}
+
+function check(input: HookInput, limits: { local: number; fetch: number }): { message: string } | null {
 	if (input.source !== 'resume' && input.source !== 'compact') return null;
 	const cwd = input.cwd;
 	if (!cwd || !input.transcript_path) return null;
 	const at = lastReplyAt(input.transcript_path);
 	if (at === null || Date.now() - at <= GAP_MS) return null;
 	// git の管理外は、対象外
-	if (git(cwd, ['rev-parse', '--is-inside-work-tree']).status !== 0) return null;
-	if (git(cwd, ['rev-parse', '--abbrev-ref', '@{u}']).status !== 0) return { message: '⚠️ 追跡ブランチが無いため、リモートとの遅れを数えていない' };
+	if (git(cwd, ['rev-parse', '--is-inside-work-tree'], limits.local).status !== 0) return null;
+	if (git(cwd, ['rev-parse', '--abbrev-ref', '@{u}'], limits.local).status !== 0) return { message: '⚠️ 追跡ブランチが無いため、リモートとの遅れを数えていない' };
 
 	// リモート名は付けない（追跡先が origin でないことがある）
-	const fetched = git(cwd, ['fetch', '--quiet'], FETCH_TIMEOUT_MS);
+	const fetched = git(cwd, ['fetch', '--quiet'], limits.fetch);
 	if (fetched.status !== 0) {
 		const lines = (fetched.stderr || fetched.error?.message || '').trim().split('\n');
 		const why = lines.find((line) => line.startsWith('fatal:')) ?? lines[0] ?? '';
 		return { message: `⚠️ リモートの fetch に失敗した（遅れは確かめていない）: ${masked(why.trim())}` };
 	}
-	const counted = git(cwd, ['rev-list', '--count', 'HEAD..@{u}']);
+	const counted = git(cwd, ['rev-list', '--count', 'HEAD..@{u}'], limits.local);
 	if (counted.status !== 0) return { message: '⚠️ リモートとの遅れを数えられなかった' };
 	const behind = Number(counted.stdout.trim());
 	if (behind === 0) return { message: '✅ リモートより遅れていない（fetch 済み）' };
