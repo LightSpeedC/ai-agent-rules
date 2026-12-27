@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { stamped } from './jst.ts';
+import { clearStaleIndexLock } from './stale-lock.ts';
 import { readInput, projectName, safePush, syncFailure } from './vault.ts';
 
 const promptAfterMs = 6 * 3600 * 1000;
@@ -45,6 +46,13 @@ async function main(): Promise<void> {
 			}));
 			return;
 		}
+	}
+
+	// 残ったロックを調べた回は、同期しない。調べるのに時間がかかり、続けて同期するとフックの上限を超えて強制終了され、またロックが残る
+	const stale = clearStaleIndexLock(vault);
+	if (stale) {
+		if (stale.message) console.log(JSON.stringify({ systemMessage: stamped(stale.message) }));
+		return;
 	}
 
 	const sync = safePush(vault);
