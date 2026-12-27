@@ -33,6 +33,7 @@
 
 @rules/workflow-record-rules.md
 <!-- 会話の記録が大きくなった・引継ぎを書く、読むときは、Skill ツールで `light-session-handover` を呼び、その指示に従うこと。 -->
+<!-- 班 (班長と作業者の子セッション) を作る・増やす・片付ける、班長や作業者として動くときは、Skill ツールで `light-team` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-team/SKILL.md` を読む。 -->
 <!-- セッション運用・cron・ルールの更新タイミング等を扱うときは `rules/workflow-record-rules.md` を読み、その指示に従うこと。 -->
 <!-- セッション制限の報告・cron の仕込みと空回り・subst のドライブでの開き直し・1 日の振り返り・/feedback を扱うときは、Skill ツールで `light-record-ops` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-record-ops/SKILL.md` を読む。 -->
 
