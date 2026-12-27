@@ -2,7 +2,7 @@
 
 Claude Code のフックを TypeScript で持つ。`~/.claude/settings.json` がこのフォルダのファイルを直接指すので、コピーは要らない。
 
-> 📅 作成: 2026-10-03 / 更新: 2026-12-26
+> 📅 作成: 2026-10-03 / 更新: 2026-12-27
 
 [README](../../../README.md)
 
@@ -92,5 +92,7 @@ Node は、`.ts` を直接実行できる版（v22.18.0 以降、または v23.6
 ### 3. テスト
 
 テストは `tests/claude-hooks.test.ts`。本番の `~/.claude` や Vault には触れず、`tmp/` の下だけで動く。`tools/40_test/run-tests.cmd` が、node と bun の両方で全件を実行する。
+
+試験のファイルは、最初の import で `tools/40_test/sandbox.ts` を読む。フックの置き場の環境変数を `tmp/test-sandbox/` の下へ向けるので、渡し忘れても本物に書かない。フックに置き場の環境変数を足したら、`sandbox.ts` の一覧にも足す（忘れると `tests/sandbox.test.ts` が落ちる）。`run-tests.cmd` は、試験の前後で本物の `settings.json`・skills・会話ログの写しも比べ、変わっていたら不合格にする。
 
 [README](../../../README.md)

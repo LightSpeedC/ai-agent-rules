@@ -1,3 +1,4 @@
+import '../tools/40_test/sandbox.ts';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

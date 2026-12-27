@@ -1,5 +1,6 @@
 // このリポジトリの skills/light-* のうち、~/.claude/skills にリンクが無いものを張る (課題 i261107-02、決定 511-A)。
 // 使い方: node tools/10_setup/link-skills.ts [--dry-run] [--src <フォルダ>] [--dest <フォルダ>]
+// --dest が無ければ、環境変数 CLAUDE_CONFIG_DIR (Claude Code の設定の置き場) の下、それも無ければ ~/.claude の下に張る。
 // 何度流しても同じ結果になる。既にあるものは、リンク先が違っていても変えず、知らせるだけにする (手で置いたものを消さないため)。
 // 終了コード: 0 = 揃った (--dry-run では、足りないだけなら 0)、1 = 要確認がある・張れない、2 = 引数の誤り
 import { lstatSync, mkdirSync, readdirSync, readlinkSync, realpathSync, statSync, symlinkSync } from 'node:fs';
@@ -74,7 +75,7 @@ function main(): number {
 		return 1;
 	}
 	const srcArg = resolve(values.src ?? join(repo, 'skills'));
-	const dest = resolve(values.dest ?? join(homedir(), '.claude', 'skills'));
+	const dest = resolve(values.dest ?? join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'skills'));
 
 	// subst のドライブ (W: 等) は再起動で消えるため、実体のパスで張る
 	const src = isDirectory(srcArg) ? realpathSync.native(srcArg) : undefined;

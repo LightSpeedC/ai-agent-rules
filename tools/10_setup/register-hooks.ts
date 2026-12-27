@@ -1,5 +1,6 @@
 // ~/.claude/settings.json の hooks に、足りないフックの登録だけを足す (課題 i261107-02、決定 512-A)。登録すべき一覧は、隣の claude-hooks.json。
 // 使い方: node tools/10_setup/register-hooks.ts [--apply] [--settings <ファイル>] [--list <ファイル>]
+// --settings が無ければ、環境変数 CLAUDE_CONFIG_DIR (Claude Code の設定の置き場) の settings.json、それも無ければ ~/.claude のものを使う。
 // 引数なしでは、足す内容を見せるだけで書かない。書くのは --apply のときだけ。書くと、動いているセッションにもすぐ効く。
 // 既にある登録は、一覧と違っていても変えず、知らせるだけにする。よそのフックには触らず、名前も出さない。
 // 設定には API キーの平文が入りうる。設定の中の値と、例外の文 (中身の断片が入る) は、どこにも表示しない。
@@ -183,7 +184,7 @@ function main(args: string[], log: (s: string) => void, opts: RunOptions): numbe
 	if (values.settings === undefined && lstatSync(join(REPO, '.git'), { throwIfNoEntry: false })?.isFile()) throw new Stop('worktree の中から流している。本体のフォルダから流す');
 
 	const entries = readList(resolve(values.list ?? join(import.meta.dirname, 'claude-hooks.json')));
-	const given = resolve(values.settings ?? join(homedir(), '.claude', 'settings.json'));
+	const given = resolve(values.settings ?? join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'settings.json'));
 	if (!existsSync(given)) throw new Stop(`設定のファイルが無い: ${display(given)}`);
 	const path = realpathSync.native(given);
 	const before = readFileSync(path);

@@ -1,3 +1,4 @@
+import '../tools/40_test/sandbox.ts';
 import { test, describe, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

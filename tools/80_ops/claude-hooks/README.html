@@ -204,7 +204,7 @@
 	<div class="inner">
 		<h1>Claude フック</h1>
 		<p class="lead">Claude Code のフックを TypeScript で持つ。<code>~/.claude/settings.json</code> がこのフォルダのファイルを直接指すので、コピーは要らない。</p>
-		<p class="date">📅 作成: 2026-10-03 / 更新: 2026-12-26</p>
+		<p class="date">📅 作成: 2026-10-03 / 更新: 2026-12-27</p>
 	</div>
 </div>
 
@@ -306,6 +306,8 @@
 	<h1>テスト</h1>
 
 	<p>テストは <code>tests/claude-hooks.test.ts</code>。本番の <code>~/.claude</code> や Vault には触れず、<code>tmp/</code> の下だけで動く。<code>tools/40_test/run-tests.cmd</code> が、node と bun の両方で全件を実行する。</p>
+
+	<p>試験のファイルは、最初の import で <code>tools/40_test/sandbox.ts</code> を読む。フックの置き場の環境変数を <code>tmp/test-sandbox/</code> の下へ向けるので、渡し忘れても本物に書かない。フックに置き場の環境変数を足したら、<code>sandbox.ts</code> の一覧にも足す（忘れると <code>tests/sandbox.test.ts</code> が落ちる）。<code>run-tests.cmd</code> は、試験の前後で本物の <code>settings.json</code>・skills・会話ログの写しも比べ、変わっていたら不合格にする。</p>
 </section>
 
 </div>
