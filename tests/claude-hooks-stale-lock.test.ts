@@ -110,6 +110,30 @@ describe('clearStaleIndexLock (残った index.lock を消す条件)', () => {
 		assert.equal(existsSync(lock), true);
 	});
 
+	// rebase の途中の状態が残ったままロックだけを消すと、次の同期の commit の後に rebase --abort が走り、書いたノートが作業フォルダから消える (ai-agent-tools が再現)
+	for (const dir of ['rebase-merge', 'rebase-apply']) {
+		test(`.git/${dir} が残っていれば消さず、消していないと知らせる (プロセスも調べない)`, () => {
+			const { vault, lock, log } = makeVault(dir, 11 * MINUTE);
+			mkdirSync(join(vault, '.git', dir));
+			const r = clearStaleIndexLock(vault, () => assert.fail('調べてはいけない'));
+			assert.equal(r?.removed, false);
+			assert.match(r?.message ?? '', new RegExp(`^⚠️.*${dir}.*消していない`));
+			assert.equal(existsSync(lock), true);
+			assert.equal(existsSync(log), false);
+		});
+	}
+
+	test('プロセスを調べている間に rebase の途中の状態ができたら、消さない', () => {
+		const { vault, lock } = makeVault('rebase-while', 11 * MINUTE);
+		const r = clearStaleIndexLock(vault, () => {
+			mkdirSync(join(vault, '.git', 'rebase-merge'));
+			return [];
+		});
+		assert.equal(r?.removed, false);
+		assert.match(r?.message ?? '', /控えて/);
+		assert.equal(existsSync(lock), true);
+	});
+
 	test('調べている間に取り直されたロックは消さない', () => {
 		const { vault, lock } = makeVault('retaken', 11 * MINUTE);
 		const r = clearStaleIndexLock(vault, () => {
@@ -185,6 +209,15 @@ describe('sync-obsidian-vault と残った index.lock', () => {
 		const { vault, lock } = makeVault('hook-running', 11 * MINUTE);
 		const r = runHook(vault, `[${pslsRow},{"pid":2,"ppid":1,"name":"git.exe","creation":"2026-01-01T00:00:00+09:00","cmdline":"git add"}]`);
 		assert.match(r.message, /^⚠️.*動いている git がある.*消していない/);
+		assert.equal(r.synced, false);
+		assert.equal(existsSync(lock), true);
+	});
+
+	test('rebase の途中の状態が残っていれば、消さずに知らせ、同期しない', slow, () => {
+		const { vault, lock } = makeVault('hook-rebase', 11 * MINUTE);
+		mkdirSync(join(vault, '.git', 'rebase-merge'));
+		const r = runHook(vault, `[${pslsRow}]`);
+		assert.match(r.message, /^⚠️.*rebase-merge.*消していない/);
 		assert.equal(r.synced, false);
 		assert.equal(existsSync(lock), true);
 	});

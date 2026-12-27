@@ -1,10 +1,10 @@
 // Obsidian Vault に残った .git/index.lock を片付ける（課題 i261227-03）。sync-obsidian-vault.ts から呼ぶ。
 // 同期のプロセスが子孫ごと強制終了されると、git add の途中の 0 バイトの index.lock が残り、以後の同期が全部失敗する（試験用のリポジトリで再現）。
-// 消すのは、10 分より古く、0 バイトで、持ち主になりうる git が動いていないときだけ。どれかが外れたら消さない。
+// 消すのは、10 分より古く、0 バイトで、rebase の途中の状態が無く、持ち主になりうる git が動いていないときだけ。どれかが外れたら消さない。
 // 消した日時は、Vault の .git/index-lock-removed.log に 1 行ずつ残す（Git の管理外）。
 // node でも bun でも動くよう、標準モジュールだけで書く。
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, type Stats, statSync, unlinkSync } from 'node:fs';
+import { appendFileSync, existsSync, type Stats, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { jstNow } from './jst.ts';
 
@@ -53,11 +53,26 @@ export function clearStaleIndexLock(vault: string, gits: () => number[] | null =
 	const since = jstNow(found.mtimeMs).slice(5, 16);
 	const kept = (why: string): StaleLock => ({ removed: false, message: `⚠️ Obsidian Vault に ${since} の .git/index.lock が残っている。${why}ため、消していない（同期は止まったまま）` });
 
+	// rebase の途中の状態が残ったままロックだけを消すと、次の同期の commit の後に safe-push が rebase --abort を流し、
+	// ブランチが止まる前の commit へ戻って、書いたノートが作業フォルダから消える（ai-agent-tools が試験用のリポジトリで再現）
+	const keptByRebase = (): StaleLock | null => {
+		const rebase = ['rebase-merge', 'rebase-apply'].find((dir) => existsSync(join(vault, '.git', dir)));
+		if (!rebase) return null;
+		const r = kept(`取り込みの途中の状態（.git/${rebase}）も残っている`);
+		// 手で git rebase --abort を流すと、commit していない変更も消える（試験用のリポジトリで確認）
+		return { ...r, message: `${r.message}。手で直す前に、書いたノートを Vault の外へ控えて` };
+	};
+	const before = keptByRebase();
+	if (before) return before;
+
 	const starts = gits();
 	if (starts === null) return kept('git が動いているかを調べられなかった');
 	// 持ち主は、ロックより前に始まっている。git は、ほかの git のロックを待たずに失敗するので、後から始まったものは持ち主ではない
 	if (starts.some((at) => at <= found.mtimeMs + SLACK_MS)) return kept('そのときから動いている git がある');
 
+	// 調べている間に rebase が始まっていたら消さない
+	const during = keptByRebase();
+	if (during) return during;
 	// 調べている間に取り直されたロックは消さない。null は返さない (呼ぶ側が続けて同期すると、フックの上限を超えうる)
 	const now = lockStat(lock);
 	if (!now || now.ino !== found.ino || now.mtimeMs !== found.mtimeMs || now.size !== 0) return { removed: false, message: '' };

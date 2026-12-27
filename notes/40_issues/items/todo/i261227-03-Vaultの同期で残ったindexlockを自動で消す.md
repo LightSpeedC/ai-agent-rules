@@ -52,12 +52,24 @@ ai-boss の依頼 (m261227-3o、2026-12-27 16:07)。Vault を同期する Stop �
 
 試験 (12/27、Leo): node の全件は 706 件合格。bun の全件は 677 件合格・19 件失敗。失敗は全部、bun の既定の上限 (1 件 5 秒) を超えた時間切れで、落ちた 5 ファイルを `--timeout 60000` で流し直すと 180 件とも合格した。`tests/claude-hooks-stale-lock.test.ts` は node・bun とも 18 件合格。本物の設定・skills・会話ログの写しは、前後で変わっていない。
 
+追加の直し (12/28、ai-agent-tools の依頼。`SendMessage` で受けた):
+
+- 不具合: 途中の rebase が残ったまま `index.lock` だけを消すと、次の同期の commit の後に、`safe-push` が `rebase --abort` を流す。ブランチが止まる前の commit へ戻り、書いたノートが作業フォルダから消える。消えた分は、`git reflog` の `commit: safe-push …` に残る。ai-agent-tools が試験用のリポジトリで再現した (こちらでは再現していない)
+- 起きる条件 (`safe-push` を読んだ判断): rebase の途中の状態があり、HEAD がまだブランチを指しているとき。HEAD がブランチから外れていれば、`safe-push` は commit の前に「detached HEAD」で止まるので、消えない
+- 直し: `.git/rebase-merge` か `.git/rebase-apply` があれば、消さずに ⚠️ で知らせ、その回は同期しない。プロセスを調べた後にも、もう一度見る。試験を 4 件先に足し、❌Red を見てから直した
+- 手で直すときの注意: `git rebase --abort` は、commit していない変更も消し、reflog にも残らない (試験用のリポジトリで確認)。知らせと README に、先にノートを控えることを足した
+- 実害: Leo の Vault は、12/28 01:43 の時点で、`index.lock`・`rebase-merge`・`rebase-apply`・`index-lock-removed.log` のどれも無い。フックがロックを消した記録も無い。Kaz の Vault も、同日 01:44 の時点で 4 つとも無い (m261228-0o)
+- 残る穴: `index.lock` が無く、rebase の途中の状態だけが残ったときは、これまでどおり `safe-push` を呼ぶ。同じ消え方をしうる。セッション開始時の `obsidian-memory.ts` も `safe-push` を直に呼ぶので、Stop フックだけでは塞げない。`safe-push` の側の直し (ai-agent-tools の i261227-02) を待つ
+- レビュー (rules-review、12/28): コードの ⚠️ は無し。課題の文の ⚠️ 1 件と ❔ 4 件は、すべて反映した。再レビューは指摘なし
+- 試験 (12/28 01:59〜02:15、Leo): 全件が node 710 件・bun 710 件とも合格 (bun は 4 組に分け、`--timeout 60000`)。このファイルは 22 件。本物の設定・skills は前後で不変
+
 ## やること
 
 - [済] 打ち切りと強制終了で、`index.lock` が残るかを再現して確かめる
 - [済] 試験を先に書き、消す処理を実装する
+- [済] rebase の途中の状態が残っているときは、`index.lock` を消さずに知らせる
 - [未] 強制終了されにくくする。Stop フックの上限 (30 秒) を延ばすかを、利用者に決めてもらう
-- [未] 途中の rebase が残ったとき、`safe-push` が毎回「detached HEAD」で止まる件と、時間切れで git を止めた後に `index.lock`・rebase が残る件の後始末を、ai-agent-tools に依頼するかを、利用者に決めてもらう
+- [未] 途中の rebase が残ったとき、`safe-push` が毎回「detached HEAD」で止まる件と、時間切れで git を止めた後に `index.lock`・rebase が残る件の後始末。ai-agent-tools が i261227-02 で直す案をまとめている (12/28)。直ったら、Vault の同期の動きを確かめる
 - [未] 実環境の Stop フックで、残ったロックが消えることを確かめる (次に残ったとき)
 - [未] ランチャ (`tools/40_test/run-tests.ps1`) の bun の上限を延ばすかを決める (重い PC で、時間切れの失敗が出るため)
 - [未] 依頼元に知らせて、確かめてもらう。どのフォルダの git でも、ロックより前から動いていれば消さないことも伝える
