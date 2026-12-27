@@ -262,7 +262,8 @@
 	<h2>引き金</h2>
 	<ul class="plain">
 		<li><strong>6 時〜24 時の間、3 時間おきの定期点検</strong>（毎時 3 分、cron）。cron の点検で、chat 待受けと共通ルールの追随（commit・push）を確かめる</li>
-		<li><strong>ルール変更の通知を受けたとき</strong>。ai-chat-lite で共通ルールの変更を知らされたら、共通ルールの追随は次の定期点検を待たずにその場で行う</li>
+		<li><strong>共通ルールを書き換えた知らせを受けたとき</strong> (<code>SendMessage</code>・chat のどちらでも)。共通ルールの追随を、次の定期点検を待たずにその場で行う</li>
+		<li><strong>ルーム <code>ai-agent-rules</code> で、ほかの PC のセッションに取り込みを頼まれたとき</strong></li>
 		<li><strong>セッションを開き直したとき</strong>。待受け・cron はどちらも前セッションの分が切れているため、両方を張り直す</li>
 	</ul>
 
@@ -279,7 +280,9 @@
 		<li><strong>文字コード違反（BOM・改行等）があれば、変更が見つかったファイルに <code>convert-encoding &lt;path&gt; --to utf8/lf</code> で直す</strong></li>
 		<li><strong>公開チェックを通す</strong>。共通ルールの「コミット前の確認」に従う。1 件でも残れば commit せず報告する</li>
 		<li><strong><code>common-rules.md</code> ・ <code>rules/</code> ・ <code>skills/</code> 配下の変更ファイルだけを stage して commit し、続けて push する</strong>。ほかのファイルは含めない</li>
-		<li><strong>commit・push したら、ルール変更の通知本文は全文、コミット内容は diff 形式で応答に示す</strong></li>
+		<li><strong>commit・push したら、書き換えの知らせの本文は全文、コミット内容は diff 形式で応答に示す</strong></li>
+		<li><strong>push したら、ルーム <code>ai-agent-rules</code> で、ほかの PC のセッションに取り込みを頼む</strong>。待つのは、そのルームを待ち受けている、ほかの PC の ai-agent-rules のセッションだけ。全員の返事が来たか、頼んでから 30 分たったら、書き換えた側に「送ってよい」と知らせる。待つ相手がいなければ、push したらすぐ知らせる。自分が書き換えたときも、同じ順で待ってから周知を送る</li>
+		<li><strong>取り込みを頼まれたら、その場で取り込み、同じルームで返事をする</strong>。取り込み方は、共通ルール「リモートより遅れていたら取り込む」に従う</li>
 	</ul>
 
 	<h2>決めごと</h2>
