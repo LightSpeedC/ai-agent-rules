@@ -66,6 +66,7 @@ description: ai-agent-rules の共通ルール「クラウド作業のルール�
 - **共有ツール**: 動くのは `bin/` の拡張子の無いもの（sh 版）だけ。`html2md`・`check-public`・`check-markdown`・`convert-encoding`・`text`・`psls` の起動は確かめてある
 - **日時**: コンテナの時計は UTC。日付で判断するときは `TZ=Asia/Tokyo` で JST にする
 - **共有環境（ai-chat-lite・PlayWright 共有環境・Computer Use）**: クラウドからは届かない。「共通ルールを変えたら周知する」の周知は、ユーザに Windows PC 側から出してもらう。ただし、利用者が手元で承認していれば、クラウドから手元のセッションへ送れる。承認はセッションごとに要り、取り消せない。承認したセッションは、利用者の信頼する端末だけに限られる。そのときは手元のセッションに周知を頼む
+  - **周知を頼むのは、共通ルールの変更を push した後にする**。ユーザか手元のセッションに、push 済みであることと、変えた見出しを伝え、手元の ai-agent-rules のセッションがほかの PC の取り込みを確かめてから、周知を出してもらう。クラウドのセッションは、「送ってよい」の知らせを待たず、1 時間後の cron も張らない
 - **PlayWright 共有環境の代わりに、環境に入っている Playwright を使う**。Playwright と Chromium は最初から入っていて、ブラウザの置き場は環境変数 `PLAYWRIGHT_BROWSERS_PATH`（`/opt/pw-browsers`）
   - `playwright install` は実行しない
   - Playwright は全体にインストールされている。node から `require` するときは `NODE_PATH` に `npm root -g` の値を渡す
