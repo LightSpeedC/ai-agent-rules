@@ -17,7 +17,8 @@ type Group = { matcher?: unknown; hooks: Hook[] };
 type Settings = Record<string, unknown> & { hooks?: Record<string, Group[]> };
 type Found = { event: string; matcher: unknown; root: string; script: string; args: string; plain: boolean; hook: Hook };
 // 試験で、書く直前の割り込み・名前の変更の失敗・控えの名前の衝突を作るための口
-export type RunOptions = { beforeRename?: () => void; rename?: (from: string, to: string) => void; stamp?: string };
+// onResult は、設定を比べ終えたときに、足りない名前と要確認の件数を渡す (書く前。途中で止まれば呼ばない)
+export type RunOptions = { beforeRename?: () => void; rename?: (from: string, to: string) => void; stamp?: string; onResult?: (r: { missing: string[]; problems: number }) => void };
 
 const DIR = 'tools/80_ops/claude-hooks';
 const REPO = realpathSync.native(resolve(import.meta.dirname, '../..')).replaceAll('\\', '/');
@@ -233,6 +234,8 @@ function main(args: string[], log: (s: string) => void, opts: RunOptions): numbe
 		if (extra.length > 0) log(`💡 ${e.script}: 一覧で決めていない欄がある (${extra.join('・')})`);
 		if (e.argsVary && f.args !== (e.args ?? '')) log(`💡 ${e.script}: 引数が一覧と違う (PC ごとに変えてよい)。一覧では「${e.args ?? ''}」`);
 	}
+
+	opts.onResult?.({ missing: missing.map((e) => e.script), problems });
 
 	const write = writerFor(raw, settings);
 	if (missing.length > 0 && display(root) !== root) log('💡 下の ~ は表示だけ。設定には実際のパスで書く (手で足すときも、実際のパスに直す)');

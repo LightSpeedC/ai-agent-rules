@@ -223,9 +223,10 @@
 				<tr><th class="nowrap">ファイル</th><th>役割</th><th class="nowrap">呼び出し元イベント</th></tr>
 			</thead>
 			<tbody>
-				<tr><td class="nowrap"><code>session-start.ts</code></td><td>SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（<code>copy</code>・<code>obsidian</code>・<code>resume</code>・<code>remote</code>）。結果を JSON 1 つにまとめ、<code>additionalContext</code> の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01）</td><td class="nowrap">SessionStart</td></tr>
+				<tr><td class="nowrap"><code>session-start.ts</code></td><td>SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（<code>copy</code>・<code>setup</code>・<code>obsidian</code>・<code>resume</code>・<code>remote</code>）。結果を JSON 1 つにまとめ、<code>additionalContext</code> の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01）</td><td class="nowrap">SessionStart</td></tr>
 				<tr><td class="nowrap"><code>copy-session-jsonl.ts</code></td><td>Stop の入口。会話ログを写す（処理は <code>jsonl-copy.ts</code>）。成功は表示せず、失敗だけ表示する</td><td class="nowrap">Stop</td></tr>
 				<tr><td class="nowrap"><code>jsonl-copy.ts</code></td><td>（<code>copy</code>）会話ログ（JSONL）を、プロジェクト直下の <code>etc/history/jsonl/</code> へコピーする。コピー元は <code>transcript_path</code> と同じフォルダの全 <code>*.jsonl</code>。サイズと更新日時が同じものは飛ばす。プロジェクト直下の決め方は、環境変数の詳細仕様の <code>CLAUDE_PROJECT_DIR</code></td><td class="nowrap">（入口から呼ぶ）</td></tr>
+				<tr><td class="nowrap"><code>setup-check.ts</code></td><td>（<code>setup</code>）セッションを開いたとき（<code>startup</code>・<code>resume</code>・<code>clear</code>）、<code>~/.claude/skills</code> に足りない skill のリンクを張り（<code>tools/10_setup/link-skills.ts</code>）、フックの登録の不足を知らせる（<code>tools/10_setup/register-hooks.ts</code>）。<code>settings.json</code> には書かない。揃っていれば何も出さず、直っていないものは開くたびに知らせる。前からある PC では、<code>session-start.ts</code> の引数に <code>setup</code> を手で足す（課題 i261107-02、決定 514-A）</td><td class="nowrap">（入口から呼ぶ）</td></tr>
 				<tr><td class="nowrap"><code>obsidian-memory.ts</code></td><td>（<code>obsidian</code>）Vault を同期してから、<code>memory/!memory.md</code> と <code>projects/!projects.md</code> を <code>additionalContext</code> として注入する</td><td class="nowrap">（入口から呼ぶ）</td></tr>
 				<tr><td class="nowrap"><code>resume-reminder.ts</code></td><td>（<code>resume</code>）再開（<code>resume</code>）・compact のとき、chat 待受けと cron の張り直しを促す。フックは応答を始められないので、「次の発言を受けたら、本題の前に張り直す」と書く。手順は共通ルールの見出し名で指す（課題 i261025-01）</td><td class="nowrap">（入口から呼ぶ）</td></tr>
 				<tr><td class="nowrap"><code>remote-check.ts</code></td><td>（<code>remote</code>）再開（<code>resume</code>）・compact で、会話の記録（<code>transcript_path</code>）の最後の応答の時刻から 12 時間を超えていれば、<code>git fetch</code> して、追跡ブランチより遅れた件数を知らせる。取り込み（rebase）はしない。fetch の失敗・追跡ブランチが無いときは ⚠️ で知らせる。git が時間切れになったときは、「確かめられなかった」と ⚠️ で知らせる（課題 i261221-02）。記録が無いとき・git の管理外では何もしない。fetch は 10 秒で打ち切り、認証の入力待ちをしない</td><td class="nowrap">（入口から呼ぶ）</td></tr>
@@ -296,7 +297,7 @@
 
 	<h2>settings.json の書き方</h2>
 	<p><code>~/.claude/settings.json</code> の <code>hooks</code> から、このフォルダのファイルを直接呼ぶ。パスはその環境でのこのリポジトリの置き場にする。</p>
-	<pre><code class="language-json">"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy obsidian resume remote"</code></pre>
+	<pre><code class="language-json">"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy setup obsidian resume remote"</code></pre>
 	<p>SessionStart は、この 1 行だけにする。Obsidian を使わない PC では <code>obsidian</code> を外すなど、構成の違いは引数だけで変える。待ち時間の上限（<code>timeout</code>）は 45 秒にする（Vault の同期に最大 25 秒、<code>remote</code> の fetch に最大 10 秒かかるため）。</p>
 
 	<p>登録すべきフックの一覧は <code>tools/10_setup/claude-hooks.json</code>。<code>node tools/10_setup/register-hooks.ts</code> で、足りない登録を見られる。<code>--apply</code> を付けると、足りない分だけを足す（既にある登録は変えない）。書く前の設定は、同じフォルダに控える。控えには API キーも入るので、要らなくなったら消す。フックを足したら、一覧とこの表の両方に書く（食い違うと試験が落ちる）。</p>

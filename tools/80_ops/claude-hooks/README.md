@@ -12,9 +12,10 @@ Claude Code のフックを TypeScript で持つ。`~/.claude/settings.json` が
 
 | ファイル | 役割 | 呼び出し元イベント |
 |---|---|---|
-| `session-start.ts` | SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（`copy`・`obsidian`・`resume`・`remote`）。結果を JSON 1 つにまとめ、`additionalContext` の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01） | SessionStart |
+| `session-start.ts` | SessionStart の入口。動かす処理を引数に名前で並べ、並べた順に呼ぶ（`copy`・`setup`・`obsidian`・`resume`・`remote`）。結果を JSON 1 つにまとめ、`additionalContext` の最後に開始時刻の行を 1 回だけ入れる。引数が無いとき・知らない名前は ⚠️ で知らせる（計画 p261027-01） | SessionStart |
 | `copy-session-jsonl.ts` | Stop の入口。会話ログを写す（処理は `jsonl-copy.ts`）。成功は表示せず、失敗だけ表示する | Stop |
 | `jsonl-copy.ts` | （`copy`）会話ログ（JSONL）を、プロジェクト直下の `etc/history/jsonl/` へコピーする。コピー元は `transcript_path` と同じフォルダの全 `*.jsonl`。サイズと更新日時が同じものは飛ばす。プロジェクト直下の決め方は、環境変数の詳細仕様の `CLAUDE_PROJECT_DIR` | （入口から呼ぶ） |
+| `setup-check.ts` | （`setup`）セッションを開いたとき（`startup`・`resume`・`clear`）、`~/.claude/skills` に足りない skill のリンクを張り（`tools/10_setup/link-skills.ts`）、フックの登録の不足を知らせる（`tools/10_setup/register-hooks.ts`）。`settings.json` には書かない。揃っていれば何も出さず、直っていないものは開くたびに知らせる。前からある PC では、`session-start.ts` の引数に `setup` を手で足す（課題 i261107-02、決定 514-A） | （入口から呼ぶ） |
 | `obsidian-memory.ts` | （`obsidian`）Vault を同期してから、`memory/!memory.md` と `projects/!projects.md` を `additionalContext` として注入する | （入口から呼ぶ） |
 | `resume-reminder.ts` | （`resume`）再開（`resume`）・compact のとき、chat 待受けと cron の張り直しを促す。フックは応答を始められないので、「次の発言を受けたら、本題の前に張り直す」と書く。手順は共通ルールの見出し名で指す（課題 i261025-01） | （入口から呼ぶ） |
 | `remote-check.ts` | （`remote`）再開（`resume`）・compact で、会話の記録（`transcript_path`）の最後の応答の時刻から 12 時間を超えていれば、`git fetch` して、追跡ブランチより遅れた件数を知らせる。取り込み（rebase）はしない。fetch の失敗・追跡ブランチが無いときは ⚠️ で知らせる。git が時間切れになったときは、「確かめられなかった」と ⚠️ で知らせる（課題 i261221-02）。記録が無いとき・git の管理外では何もしない。fetch は 10 秒で打ち切り、認証の入力待ちをしない | （入口から呼ぶ） |
@@ -82,7 +83,7 @@ Claude Code のフックを TypeScript で持つ。`~/.claude/settings.json` が
 `~/.claude/settings.json` の `hooks` から、このフォルダのファイルを直接呼ぶ。パスはその環境でのこのリポジトリの置き場にする。
 
 ```json
-"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy obsidian resume remote"
+"command": "node \"W:/ai-agent-rules/tools/80_ops/claude-hooks/session-start.ts\" copy setup obsidian resume remote"
 ```
 
 SessionStart は、この 1 行だけにする。Obsidian を使わない PC では `obsidian` を外すなど、構成の違いは引数だけで変える。待ち時間の上限（`timeout`）は 45 秒にする（Vault の同期に最大 25 秒、`remote` の fetch に最大 10 秒かかるため）。

@@ -14,7 +14,7 @@
 	{ "event": "UserPromptSubmit", "script": "stop-cron-on-halt.ts", "timeout": 15, "statusMessage": "止める指示か確かめ中..." },
 	{ "event": "UserPromptSubmit", "script": "remind-title-color.ts", "timeout": 15, "statusMessage": "タイトルの色を促し中..." },
 	{ "event": "UserPromptSubmit", "script": "remind-choice-number.ts", "timeout": 15, "statusMessage": "選択肢の番号を添え中..." },
-	{ "event": "SessionStart", "script": "session-start.ts", "args": "copy obsidian resume remote", "argsVary": true, "timeout": 45, "statusMessage": "会話ログの写し・Obsidianメモリ・再開の確認中..." },
+	{ "event": "SessionStart", "script": "session-start.ts", "args": "copy setup obsidian resume remote", "argsVary": true, "timeout": 45, "statusMessage": "会話ログの写し・Obsidianメモリ・再開の確認中..." },
 	{ "event": "Stop", "script": "check-choice-numbers.ts", "timeout": 15, "statusMessage": "選択肢の番号を確かめ中..." },
 	{ "event": "Stop", "script": "check-leftover-processes.ts", "timeout": 20, "statusMessage": "残った見張りのプロセスを確かめ中..." },
 	{ "event": "Stop", "script": "copy-session-jsonl.ts", "timeout": 15, "statusMessage": "会話ログをetc/history/jsonl/へコピー中..." },
