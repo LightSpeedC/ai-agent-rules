@@ -3,13 +3,14 @@
 // daily の最後の追記（daily/ の中で最も新しいファイルの更新日時）から 6 時間以上空いていれば、decision: block で Claude に追記を促す（依頼 #1548）。
 // 促した結果の Stop（stop_hook_active）では促さず、同期だけ行う（促し続けて止まらなくなるのを防ぐ）。
 // 同期の成功は表示しない（Stop は応答のたびに走るため）。失敗したときだけ表示する。
+// 引数: 同期を待つ秒数（省くと 25）。settings.json の timeout より 10 秒ほど短くする。
 // 終了コードは常に 0（2 は「続ける」と読まれる。止めるかどうかは decision で伝える）。
 // node でも bun でも動くよう、標準モジュールだけで書く。
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { stamped } from './jst.ts';
 import { clearStaleIndexLock } from './stale-lock.ts';
-import { readInput, projectName, safePush, syncFailure } from './vault.ts';
+import { readInput, projectName, safePush, syncFailure, waitMs } from './vault.ts';
 
 const promptAfterMs = 6 * 3600 * 1000;
 
@@ -55,7 +56,7 @@ async function main(): Promise<void> {
 		return;
 	}
 
-	const sync = safePush(vault);
+	const sync = safePush(vault, waitMs(process.argv[2]));
 	if (sync.code !== 0) {
 		console.log(JSON.stringify({ systemMessage: stamped('❌ ' + syncFailure(sync)) }));
 	}

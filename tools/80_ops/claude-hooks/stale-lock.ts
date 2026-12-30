@@ -1,6 +1,6 @@
 // Obsidian Vault に残った .git/index.lock を片付ける（課題 i261227-03）。sync-obsidian-vault.ts から呼ぶ。
 // 同期のプロセスが子孫ごと強制終了されると、git add の途中の 0 バイトの index.lock が残り、以後の同期が全部失敗する（試験用のリポジトリで再現）。
-// 消すのは、10 分より古く、0 バイトで、rebase の途中の状態が無く、持ち主になりうる git が動いていないときだけ。どれかが外れたら消さない。
+// 消すのは、10 分より古く、0 バイトで、取り込みの途中の状態（rebase・safe-push の印）が無く、持ち主になりうる git が動いていないときだけ。どれかが外れたら消さない。
 // 消した日時は、Vault の .git/index-lock-removed.log に 1 行ずつ残す（Git の管理外）。
 // node でも bun でも動くよう、標準モジュールだけで書く。
 import { spawnSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { jstNow } from './jst.ts';
 
 const STALE_MS = 10 * 60 * 1000;
-// psls は、PC が重いと十数秒かかる。フックの上限（30 秒）の中で終わる長さにする
+// psls は、PC が重いと十数秒かかる。フックの上限（短い PC で 30 秒）の中で終わる長さにする
 const PSLS_TIMEOUT_MS = 20_000;
 // psls の開始時刻は秒までなので、その分だけ広く見る
 const SLACK_MS = 1000;
@@ -55,14 +55,21 @@ export function clearStaleIndexLock(vault: string, gits: () => number[] | null =
 
 	// rebase の途中の状態が残ったままロックだけを消すと、次の同期の commit の後に safe-push が rebase --abort を流し、
 	// ブランチが止まる前の commit へ戻って、書いたノートが作業フォルダから消える（ai-agent-tools が試験用のリポジトリで再現）
-	const keptByRebase = (): StaleLock | null => {
+	const keptByPull = (): StaleLock | null => {
 		const rebase = ['rebase-merge', 'rebase-apply'].find((dir) => existsSync(join(vault, '.git', dir)));
-		if (!rebase) return null;
-		const r = kept(`取り込みの途中の状態（.git/${rebase}）も残っている`);
-		// 手で git rebase --abort を流すと、commit していない変更も消える（試験用のリポジトリで確認）
-		return { ...r, message: `${r.message}。手で直す前に、書いたノートを Vault の外へ控えて` };
+		if (rebase) {
+			const r = kept(`取り込みの途中の状態（.git/${rebase}）も残っている`);
+			// 手で git rebase --abort を流すと、commit していない変更も消える（試験用のリポジトリで確認）
+			return { ...r, message: `${r.message}。手で直す前に、書いたノートを Vault の外へ控えて` };
+		}
+		// safe-push が取り込みの前に置き、無事に終わると消す印。残っていれば、作業フォルダが半端に書き換わっていることがある
+		if (existsSync(join(vault, '.git', 'safe-push-pull.json'))) {
+			const r = kept('safe-push の取り込みが途中で止まった印（.git/safe-push-pull.json）も残っている');
+			return { ...r, message: `${r.message}。ファイル・印・ロックに触らずに、ai-agent-tools へ知らせて` };
+		}
+		return null;
 	};
-	const before = keptByRebase();
+	const before = keptByPull();
 	if (before) return before;
 
 	const starts = gits();
@@ -70,8 +77,8 @@ export function clearStaleIndexLock(vault: string, gits: () => number[] | null =
 	// 持ち主は、ロックより前に始まっている。git は、ほかの git のロックを待たずに失敗するので、後から始まったものは持ち主ではない
 	if (starts.some((at) => at <= found.mtimeMs + SLACK_MS)) return kept('そのときから動いている git がある');
 
-	// 調べている間に rebase が始まっていたら消さない
-	const during = keptByRebase();
+	// 調べている間に取り込みが始まっていたら消さない
+	const during = keptByPull();
 	if (during) return during;
 	// 調べている間に取り直されたロックは消さない。null は返さない (呼ぶ側が続けて同期すると、フックの上限を超えうる)
 	const now = lockStat(lock);

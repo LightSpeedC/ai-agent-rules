@@ -28,6 +28,7 @@ before(() => {
 	writeFileSync(join(fakeBin, 'safe-push.cmd'), [
 		'@echo off',
 		'if defined FAKE_SAFE_PUSH_LOG echo %*>>"%FAKE_SAFE_PUSH_LOG%"',
+		'if defined FAKE_SAFE_PUSH_SLOW ping -n 6 127.0.0.1 >nul',
 		'if defined FAKE_SAFE_PUSH_EXIT exit /b %FAKE_SAFE_PUSH_EXIT%',
 		'exit /b 0',
 		'',
@@ -35,6 +36,7 @@ before(() => {
 	writeFileSync(join(fakeBin, 'safe-push'), [
 		'#!/bin/sh',
 		'[ -n "$FAKE_SAFE_PUSH_LOG" ] && echo "$*" >> "$FAKE_SAFE_PUSH_LOG"',
+		'[ -n "$FAKE_SAFE_PUSH_SLOW" ] && sleep 5',
 		'exit "${FAKE_SAFE_PUSH_EXIT:-0}"',
 		'',
 	].join('\n'));
@@ -623,6 +625,27 @@ describe('sync-obsidian-vault（Stop フック）', () => {
 		const msg: string = unstamp(JSON.parse(r.stdout).systemMessage);
 		assert.ok(msg.startsWith('❌ Obsidian Vault の同期に失敗した'), msg);
 		assert.match(msg, /3/);
+	});
+
+	// i261227-03 (531-A): 待ちの秒数は、フックの上限 (timeout) と同じ settings.json の引数で渡す。
+	// コードに書くと、上限が短いままの PC が取り込んだとき、待ちの途中で子孫ごと強制終了され、index.lock が残る
+	test('引数の秒数だけ同期を待ち、過ぎたら時間切れを知らせる', () => {
+		const r = run([syncHook, '1'], stop(), { AI_AGENT_OBSIDIAN_VAULT: makeVault('sync7', 1 * hour), FAKE_SAFE_PUSH_SLOW: '1' });
+		assert.equal(r.status, 0, r.stderr);
+		assert.match(JSON.parse(r.stdout).systemMessage, /時間切れ/);
+	});
+
+	test('引数が無いとき・秒数として読めないときは、25 秒待つ', async () => {
+		const { waitMs } = await import('../tools/80_ops/claude-hooks/vault.ts');
+		assert.equal(waitMs('50'), 50000);
+		for (const bad of [undefined, '', '0', '-5', '1.5', '50s', 'abc']) assert.equal(waitMs(bad), 25000, String(bad));
+	});
+
+	test('登録の一覧では、同期の待ちが 50 秒・フックの上限が 60 秒', () => {
+		const list = JSON.parse(readFileSync(join(root, 'tools/10_setup/claude-hooks.json'), 'utf8'));
+		const entry = list.find((e: { script: string }) => e.script === 'sync-obsidian-vault.ts');
+		assert.equal(entry.args, '50');
+		assert.equal(entry.timeout, 60);
 	});
 });
 

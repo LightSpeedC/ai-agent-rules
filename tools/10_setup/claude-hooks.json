@@ -18,7 +18,7 @@
 	{ "event": "Stop", "script": "check-choice-numbers.ts", "timeout": 15, "statusMessage": "選択肢の番号を確かめ中..." },
 	{ "event": "Stop", "script": "check-leftover-processes.ts", "timeout": 20, "statusMessage": "残った見張りのプロセスを確かめ中..." },
 	{ "event": "Stop", "script": "copy-session-jsonl.ts", "timeout": 15, "statusMessage": "会話ログをetc/history/jsonl/へコピー中..." },
-	{ "event": "Stop", "script": "sync-obsidian-vault.ts", "timeout": 30, "statusMessage": "Obsidian Vault を同期中..." },
+	{ "event": "Stop", "script": "sync-obsidian-vault.ts", "args": "50", "timeout": 60, "statusMessage": "Obsidian Vault を同期中..." },
 	{ "event": "Stop", "script": "require-japanese.ts", "timeout": 15, "statusMessage": "応答の言語を確かめ中..." },
 	{ "event": "Stop", "script": "handoff-reminder.ts", "timeout": 15, "statusMessage": "引継ぎの目安を確かめ中..." }
 ]

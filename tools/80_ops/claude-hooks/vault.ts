@@ -36,13 +36,22 @@ export function projectName(input: HookInput): string {
 	return basename(dir.replace(/[\\/]+$/, ''));
 }
 
+// 同期を待つ長さ。SessionStart の上限（45 秒）と、Stop の上限が 30 秒のままの PC の、どちらにも収まる長さを既定にする
+const DEFAULT_WAIT_MS = 25_000;
+
+// 引数の秒数をミリ秒にする。無い・読めないときは既定にする。
+// 待ちをフックの上限と同じ settings.json に書くのは、上限が短いままの PC で待ちだけが延び、子孫ごと強制終了されるのを防ぐため（i261227-03、531-A）
+export function waitMs(arg: string | undefined): number {
+	return /^[1-9]\d*$/.test(arg ?? '') ? Number(arg) * 1000 : DEFAULT_WAIT_MS;
+}
+
 // safe-push <Vault> --all で同期する。同期の手順（ロック・取り込み・push）は safe-push に閉じ込めてあり、ここでは呼ぶだけ。
 // safe-push は共有ツールで、Windows では cmd の入り口なので、シェルを通して呼ぶ。
 // 終了コード: 0 成功・ロックで飛ばした / 1 失敗 / 3 衝突 / 4 push 失敗 / 5 引数の誤り（2 は使わない）
-export function safePush(vault: string): { code: number | null; output: string } {
+export function safePush(vault: string, timeout = DEFAULT_WAIT_MS): { code: number | null; output: string } {
 	const quoted = '"' + vault.replace(/"/g, '') + '"';
-	// timeout は固まったことに気づく唯一の手段（同期 API は待ちを止めるため）。SessionStart の timeout（45 秒）より短くする
-	const r = spawnSync(`safe-push ${quoted} --all`, { shell: true, encoding: 'utf8', timeout: 25000 });
+	// timeout は固まったことに気づく唯一の手段（同期 API は待ちを止めるため）。フックの上限より短くする
+	const r = spawnSync(`safe-push ${quoted} --all`, { shell: true, encoding: 'utf8', timeout });
 	const output = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
 	return { code: r.error ? null : r.status, output: masked(output) };
 }

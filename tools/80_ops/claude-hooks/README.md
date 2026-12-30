@@ -36,8 +36,8 @@ Claude Code のフックを TypeScript で持つ。`~/.claude/settings.json` が
 | `remind-title-color.ts` | 発言を受けるたびに、`additionalContext` に、セッションのタイトルの状態の色 (🟢🔴🟡🔵) を `set_session_title` で付け替えるよう 1 行で差し込む (利用者が設定したタイトルは変えず、先頭に色、末尾に短い状況だけを足す。絵文字の直後に空白を置かない。🟠🟣🟤は、プロジェクトが決めた役割の色なので替えない)。止めない。入力が読めない・prompt が無いときは何も出さない（課題 i261114-01、決定 422-A） | UserPromptSubmit |
 | `repeat-note.ts` | `repeatedRecently(kind, transcriptPath)`。同じ型を、会話ログ単位で 3 分以内にもう一度止めるかを調べ、呼んだ時刻を一時フォルダ (`CLAUDE_REPEAT_GUARD_DIR` で変える) に残す。`guard-bash-cd.ts` と `guard-generated-md.ts` が、再試行のときに理由の頭へ「直前にも止めた」を足すために使う。止める条件は変えない。会話ログの場所が無い・状態を書けないときは、再試行とみなさない（課題 i261218-01、決定 i261105-01-d14） | （各フックから呼ぶ） |
 | `remind-choice-number.ts` | 発言を受けるたびに、`additionalContext` に、`issue choice next` で予約した選択肢の番号の最大 (予約が無ければ、決定に出てくる番号の最大。旧い連番は予約があれば数えない) を、`issue choice next` で取るよう添えて差し込む。番号は予約しない。`project-uuid.txt` が無いプロジェクト・cwd や prompt が無いとき・入力が読めないときは何も出さない。`settings.json` の UserPromptSubmit に登録する（課題 i261218-02、決定 i261105-01-d15） | UserPromptSubmit |
-| `sync-obsidian-vault.ts` | Obsidian Vault の日誌の追記を促し、`safe-push` で同期する。日誌の最後の追記から 6 時間以上空いていれば、1 回だけ追記を促す（課題 i261018-01）。同期の前に、残った `.git/index.lock` を `stale-lock.ts` で調べ、調べた回は同期せずに、結果を知らせて次の応答に任せる（課題 i261227-03） | Stop |
-| `stale-lock.ts` | Vault に残った `.git/index.lock` を消す。消すのは、10 分より古く、0 バイトで、ロックより前に始まった git が動いていないときだけ。git の開始時刻は、共有 CLI の `psls --json` で取り、取れなければ消さない。取り込みの途中の状態（`.git/rebase-merge`・`.git/rebase-apply`）が残っているときも消さず、⚠️ で知らせる。ロックだけを消すと、次の同期の後始末で、書いたノートが作業フォルダから消えることがある。このときは、手で直す前に、書いたノートを Vault の外へ控える。`git rebase --abort` は、commit していない変更も消す。消した日時は、Vault の `.git/index-lock-removed.log` に残す。同期のプロセスが子孫ごと強制終了されると、このロックが残る（課題 i261227-03） | （sync-obsidian-vault.ts から呼ぶ） |
+| `sync-obsidian-vault.ts` | Obsidian Vault の日誌の追記を促し、`safe-push` で同期する。日誌の最後の追記から 6 時間以上空いていれば、1 回だけ追記を促す（課題 i261018-01）。同期の前に、残った `.git/index.lock` を `stale-lock.ts` で調べ、調べた回は同期せずに、結果を知らせて次の応答に任せる。引数は同期を待つ秒数で、省くと 25 秒（課題 i261227-03） | Stop |
+| `stale-lock.ts` | Vault に残った `.git/index.lock` を消す。消すのは、10 分より古く、0 バイトで、ロックより前に始まった git が動いていないときだけ。git の開始時刻は、共有 CLI の `psls --json` で取り、取れなければ消さない。取り込みの途中の状態（`.git/rebase-merge`・`.git/rebase-apply`）が残っているときも消さず、⚠️ で知らせる。ロックだけを消すと、次の同期の後始末で、書いたノートが作業フォルダから消えることがある。このときは、手で直す前に、書いたノートを Vault の外へ控える。`git rebase --abort` は、commit していない変更も消す。`safe-push` の取り込みが途中で止まった印（`.git/safe-push-pull.json`）が残っているときも消さず、ファイル・印・ロックに触らずに ai-agent-tools へ知らせるよう、⚠️ で伝える。消した日時は、Vault の `.git/index-lock-removed.log` に残す。同期のプロセスが子孫ごと強制終了されると、このロックが残る（課題 i261227-03） | （sync-obsidian-vault.ts から呼ぶ） |
 | `require-japanese.ts` | 最後の応答が英語だけなら、日本語で書き直させる。書き直させるのは 1 回まで | Stop |
 | `handoff-reminder.ts` | 会話の記録が 50 MB 以上になったら、引継ぎの提案を 1 回だけ促す（課題 i261103-02） | Stop |
 | `japanese-check.ts` | 英語の判定 `isEnglishOnly`。コードブロック・コードスパン・URL・パスを除き、英字が 20 字以上で、日本語の字の数が英語の語の数より少なければ英語とみなす（課題 i261031-01）。`require-japanese.ts`（Stop）と `guard-english-before-tool.ts` が使う。`quoteEnglish` は、英語だけのかたまりを「」で囲んで並べ、止めるときの理由に添える (Stop も PreToolUse も。課題 i261111-04) | （各フックから呼ぶ） |
@@ -87,6 +87,8 @@ Claude Code のフックを TypeScript で持つ。`~/.claude/settings.json` が
 ```
 
 SessionStart は、この 1 行だけにする。Obsidian を使わない PC では `obsidian` を外すなど、構成の違いは引数だけで変える。待ち時間の上限（`timeout`）は 45 秒にする（Vault の同期に最大 25 秒、`remote` の fetch に最大 10 秒かかるため）。
+
+Stop の `sync-obsidian-vault.ts` は、引数を `50`（同期を待つ秒数）、`timeout` を 60 秒にする。2 つは一緒に変え、待ちは `timeout` より 10 秒ほど短くする。登録済みの PC では、`command` の末尾に ` 50` を足し、`timeout` を 60 に、手で直す（`register-hooks.ts --apply` は、既にある登録を変えない）。待ちの途中でフックの上限が来ると、同期が子孫ごと強制終了され、`.git/index.lock` が残る（課題 i261227-03）。
 
 登録すべきフックの一覧は `tools/10_setup/claude-hooks.json`。`node tools/10_setup/register-hooks.ts` で、足りない登録を見られる。`--apply` を付けると、足りない分だけを足す（既にある登録は変えない）。書く前の設定は、同じフォルダに控える。控えには API キーも入るので、要らなくなったら消す。フックを足したら、一覧とこの表の両方に書く（食い違うと試験が落ちる）。
 

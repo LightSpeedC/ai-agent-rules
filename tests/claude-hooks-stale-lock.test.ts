@@ -134,6 +134,40 @@ describe('clearStaleIndexLock (残った index.lock を消す条件)', () => {
 		assert.equal(existsSync(lock), true);
 	});
 
+	// safe-push の取り込みが途中で止まった印。作業フォルダが半端なことがあり、ファイルも印もロックも触らずに ai-agent-tools へ知らせる約束 (532-A)
+	test('safe-push の印 (.git/safe-push-pull.json) が残っていれば消さず、触らずに知らせるよう伝える (プロセスも調べない)', () => {
+		const { vault, lock, log } = makeVault('pull-mark', 11 * MINUTE);
+		const mark = join(vault, '.git', 'safe-push-pull.json');
+		writeFileSync(mark, '{}');
+		const r = clearStaleIndexLock(vault, () => assert.fail('調べてはいけない'));
+		assert.equal(r?.removed, false);
+		assert.match(r?.message ?? '', /^⚠️.*safe-push-pull\.json.*消していない.*触らずに.*ai-agent-tools/);
+		assert.equal(existsSync(lock), true);
+		assert.equal(existsSync(mark), true);
+		assert.equal(existsSync(log), false);
+	});
+
+	test('プロセスを調べている間に safe-push の印ができたら、消さない', () => {
+		const { vault, lock } = makeVault('mark-while', 11 * MINUTE);
+		const r = clearStaleIndexLock(vault, () => {
+			writeFileSync(join(vault, '.git', 'safe-push-pull.json'), '{}');
+			return [];
+		});
+		assert.equal(r?.removed, false);
+		assert.match(r?.message ?? '', /safe-push-pull\.json/);
+		assert.equal(existsSync(lock), true);
+	});
+
+	// 手で git rebase --abort を流すと書いたノートが消えるので、控えるよう促す文を印の文で隠さない
+	test('rebase の途中の状態と印の両方があれば、rebase の知らせを出す', () => {
+		const { vault, lock } = makeVault('mark-and-rebase', 11 * MINUTE);
+		mkdirSync(join(vault, '.git', 'rebase-merge'));
+		writeFileSync(join(vault, '.git', 'safe-push-pull.json'), '{}');
+		const r = clearStaleIndexLock(vault, () => assert.fail('調べてはいけない'));
+		assert.match(r?.message ?? '', /rebase-merge.*控えて/);
+		assert.equal(existsSync(lock), true);
+	});
+
 	test('調べている間に取り直されたロックは消さない', () => {
 		const { vault, lock } = makeVault('retaken', 11 * MINUTE);
 		const r = clearStaleIndexLock(vault, () => {
