@@ -217,7 +217,7 @@
 	<div class="inner">
 		<h1>ローカルルール</h1>
 		<p class="lead">このプロジェクトでだけ通る決めごと。全プロジェクトに通ることは共通ルールに置き、ここには書かない。</p>
-		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-28</p>
+		<p class="date">📅 作成: 2026-09-10 / 更新: 2026-12-31</p>
 	</div>
 </div>
 
@@ -322,7 +322,7 @@
 	<ul class="plain">
 		<li><strong><code>common-rules.md</code> 側</strong>: 見出しを残し、<code>@</code> 参照の行は置かない。コメントだけにする。核と skill に分けた章は、<code>@rules/</code> の行を残し、skill を指すコメントを 1 行足す</li>
 		<li><strong>移し先 (<code>skills/light-xxx/SKILL.md</code>) 側</strong>: 同じ見出しを本文の先頭に置く。説明文は「ai-agent-rules の共通ルール「◯◯」。…ときは、答える前に必ずこの skill を呼んで本文を読む。本文には説明文に無い決まりがあり、一般知識では代われない。」の形にし、要点を並べない</li>
-		<li><strong>ホームへのリンク</strong>: <code>~/.claude/skills/light-xxx</code> から <code>skills/light-xxx</code> へシンボリックリンクを張る</li>
+		<li><strong>ホームへのリンク</strong>: <code>node tools/10_setup/link-skills.ts</code> を流して張る。手で張らない。ほかの PC では、取り込んだ後、セッションを開いたときにフック (<code>session-start.ts</code> の <code>setup</code>) が張る</li>
 	</ul>
 
 	<pre><code class="language-markdown"># 見出し名
