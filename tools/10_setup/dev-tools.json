@@ -1,0 +1,120 @@
+[
+	{
+		"name": "Rust (msvc 版)",
+		"projects": ["file-manager", "speedycopy"],
+		"purpose": "ビルド・試験・整形・静的検査",
+		"commands": [["rustc", "-vV"], ["cargo", "--version"], ["cargo-clippy", "--version"], ["rustfmt", "--version"]],
+		"expect": "windows-msvc",
+		"known": "1.101.0",
+		"folder": "C:/Tools/rust/cargo/bin",
+		"env": ["RUSTUP_HOME", "CARGO_HOME"],
+		"install": "環境変数 RUSTUP_HOME (C:/Tools/rust/rustup) と CARGO_HOME (C:/Tools/rust/cargo) を先に入れ、rustup で stable の msvc 版 (minimal) を入れて、clippy と rustfmt を足す。Path に C:/Tools/rust/cargo/bin を足す"
+	},
+	{
+		"name": "Visual Studio Build Tools (C++)",
+		"projects": ["file-manager", "speedycopy"],
+		"purpose": "Rust (msvc 版) が使う cl・link",
+		"vsComponent": "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+		"known": "18.13",
+		"install": "入れ方の記録なし (前から入っていた)"
+	},
+	{
+		"name": "Windows SDK",
+		"projects": ["file-manager", "speedycopy"],
+		"purpose": "Rust (msvc 版) のリンクに要る kernel32.lib など",
+		"files": "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64/kernel32.lib",
+		"known": "10.0.26100.0",
+		"install": "入れ方の記録なし (前から入っていた)。Visual Studio Build Tools のインストーラで選べる"
+	},
+	{
+		"name": "mingw-binutils (windres)",
+		"projects": ["file-manager"],
+		"purpose": "アイコン・マニフェスト・版の資源を作る",
+		"commands": [["windres", "--version"]],
+		"known": "2.47",
+		"folder": "C:/Tools/mingw-binutils",
+		"env": ["FM_BINUTILS"],
+		"install": "WinLibs の zip から C:/Tools/mingw-binutils に展開する (sha256 を確かめる)。その場所を、環境変数 FM_BINUTILS に入れ、Path にも足す"
+	},
+	{
+		"name": "WebView2 SDK",
+		"projects": ["file-manager"],
+		"purpose": "ヘルプの表示 (WebView2Loader.dll)",
+		"files": "C:/Tools/webview2-sdk/*/pkg/runtimes/win-x64/native/WebView2Loader.dll",
+		"known": "1.0.4258.31",
+		"env": ["FM_WEBVIEW2_LOADER"],
+		"install": "パッケージを C:/Tools/webview2-sdk/<版>/pkg に展開する (ローダの署名を確かめる)。WebView2Loader.dll の場所を、環境変数 FM_WEBVIEW2_LOADER に入れる"
+	},
+	{
+		"name": "PowerShell 7",
+		"projects": ["file-manager"],
+		"purpose": "VM の試験ほか",
+		"commands": [["pwsh", "--version"]],
+		"known": "7.7.1",
+		"install": "手で入れた (手順の記録なし)"
+	},
+	{
+		"name": "7-Zip",
+		"projects": ["file-manager"],
+		"purpose": "配布物の 7z を作る",
+		"commands": [["7z"]],
+		"known": "26.06",
+		"folder": "C:/Program Files/7-Zip",
+		"install": "winget install --id 7zip.7zip -e を流し、Path に C:/Program Files/7-Zip を足す"
+	},
+	{
+		"name": "pdftotext (xpdf)",
+		"projects": ["ai-agent-tools"],
+		"purpose": "office が PDF の文字を読む",
+		"commands": [["pdftotext", "-v"]],
+		"exit": 99,
+		"known": "4.06",
+		"folder": "C:/Program Files/Git/ucrt64/bin",
+		"install": "Git for Windows に付いている。Path の末尾に C:/Program Files/Git/ucrt64/bin を足す"
+	},
+	{
+		"name": "Java (Eclipse Temurin JDK 25)",
+		"projects": ["misc-cc"],
+		"purpose": "Java の実行・開発",
+		"commands": [["java", "--version"], ["javac", "--version"]],
+		"known": "25.0.5.1",
+		"env": ["JAVA_HOME"],
+		"install": "winget install --id EclipseAdoptium.Temurin.25.JDK -e --custom \"ADDLOCAL=FeatureMain,FeatureEnvironment,FeatureJarFileRunWith,FeatureJavaHome\" (Path と JAVA_HOME も入る)"
+	},
+	{
+		"name": "OCI CLI",
+		"projects": ["misc-cc"],
+		"purpose": "Oracle Cloud の操作",
+		"commands": [["oci", "--version"]],
+		"known": "3.99.1",
+		"folder": "C:/Program Files (x86)/Oracle/oci_cli",
+		"install": "winget install --id Oracle.OCI-CLI -e (Path も入る)"
+	},
+	{
+		"name": "SQLite",
+		"projects": [],
+		"purpose": "sqlite3 コマンド",
+		"commands": [["sqlite3", "--version"]],
+		"known": "3.39.3",
+		"folder": "C:/Tools/SQLite",
+		"install": "入れ方の記録なし (前から置いてあった)。C:/Tools/SQLite に置き、Path に足す"
+	},
+	{
+		"name": "Go",
+		"projects": [],
+		"purpose": "go コマンド",
+		"commands": [["go", "version"]],
+		"known": "1.26.4",
+		"folder": "C:/Tools/go/bin",
+		"install": "入れ方の記録なし (前から置いてあった)。C:/Tools/go に置き、Path に C:/Tools/go/bin を足す"
+	},
+	{
+		"name": "Zig",
+		"projects": [],
+		"purpose": "zig コマンド",
+		"commands": [["zig", "version"]],
+		"known": "0.17.0",
+		"folder": "C:/Tools/Zig",
+		"install": "入れ方の記録なし (前から置いてあった)。C:/Tools/Zig に置き、Path に足す"
+	}
+]

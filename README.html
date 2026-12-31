@@ -239,6 +239,9 @@
 node "T:/ai-agent-rules/tools/10_setup/register-hooks.ts"
 node "T:/ai-agent-rules/tools/10_setup/register-hooks.ts" --apply</code></pre>
 	<p>どちらの道具も、最後の行に「要確認」の数を出す。1 件でもあると終了コードが 1 になるので、その上の ⚠️ の行を読んで直す。足りないだけなら 0 になる。</p>
+	<p>開発に要るソフト (Rust・7-Zip・Java など) は、次の道具で調べる。足りないもの・使うプロジェクト・入れ方を見せるだけで、何も入れない。足りないか要確認のものがあると、終了コードが 1 になる。入れるのは、利用者が確かめてから。</p>
+	<pre><code class="language-powershell">node "T:/ai-agent-rules/tools/10_setup/check-dev-tools.ts"</code></pre>
+	<p>1 つのプロジェクトの分だけを見るときは、<code>--project file-manager</code> のように付ける。一覧は <code>tools/10_setup/dev-tools.json</code> にあり、開発用のソフトを入れたら、ここに足す。</p>
 </section>
 
 <section class="ch01" id="ch01">
