@@ -201,7 +201,7 @@
 	<div class="inner">
 		<h1>ai-agent-rules</h1>
 		<p class="lead">AIエージェント (Claude Code・Codex 等) が参照する共通ルール。</p>
-		<p class="date">📅 作成: 2026-09-02 / 更新: 2026-12-25</p>
+		<p class="date">📅 作成: 2026-09-02 / 更新: 2026-12-31</p>
 	</div>
 </div>
 
@@ -221,6 +221,24 @@
 &lt;!-- 作業開始前に `&lt;clone先&gt;/common-rules.md` を読み、現在の作業に適用される指示に従うこと。読み込めなかった場合は、その旨を報告すること。 --&gt;</code></pre>
 	<p>パスは相対パスではなく、その環境で解決できる形で書く。Windows の Codex では <code>W:</code> のような subst ドライブが解決できなかったため、<code>C:/work</code> のような実パスを使う。</p>
 	<p>ルールを複数のファイルに分けたときは、<code>@path</code> の直後に「◯◯の場合は <code>&lt;clone先&gt;/rules/xx-rules.md</code> を読む。」という日本語のコメントを添える。</p>
+	<h2>新しい Windows の PC を用意する</h2>
+	<p>クラウドと Linux の VM は対象外で、共通ルール「クラウド作業のルール」に従う。上から順に行う。<code>T:</code> の割り当てと取り込みの 1 行が済むまで、共通ルールは読まれない。</p>
+	<ol>
+		<li>git・gh・node・bun を入れ、<code>gh auth login</code> でログインする。Windows の開発者モードを有効にする (skill のリンクを張るのに要る)</li>
+		<li><code>C:/work</code> の下に、ai-agent-rules・ai-agent-tools・ai-chat-lite・PlayWright・ai-obsidian-vault を clone する。ai-agent-tools・ai-chat-lite・PlayWright では、それぞれのフォルダで <code>npm install</code> を流す。PlayWright のブラウザは、PlayWright の README に従って入れる</li>
+		<li><code>subst W: C:\work</code> と <code>subst T: C:\work</code> の 2 行を書いた cmd を、スタートアップのフォルダに置いて実行する。割り当ては再起動で消えるので、ログオンのたびに張り直す</li>
+		<li>ai-agent-tools・ai-chat-lite・PlayWright の <code>bin</code> を、環境変数 <code>PATH</code> に足す</li>
+		<li>システムの環境変数に、<code>AI_AGENT_PC_NICKNAME</code> (PC の愛称。決め方は共通ルール「同じプロジェクトを違う PC で触るとき」) と <code>AI_AGENT_OBSIDIAN_VAULT</code> (ai-obsidian-vault の場所) を入れる</li>
+		<li><code>~/.claude/CLAUDE.md</code> に、取り込みの 1 行 <code>@T:/ai-agent-rules/common-rules.md</code> を書く (上の <code>&lt;clone先&gt;</code> は <code>T:/ai-agent-rules</code> にする。Codex では実パスのまま)</li>
+		<li><code>~/.claude/settings.json</code> に、<code>cleanupPeriodDays</code> (値は共通ルール「セッションログの自動保存」) と、<code>env</code> の <code>AI_AGENT_PC_NICKNAME</code> (環境変数と同じ値)・<code>CLAUDE_CODE_USE_POWERSHELL_TOOL</code> (値は共通ルール「PowerShell ツールが無いときは psh で呼ぶ」) を書く。ファイルが無ければ作る。無いままだと、次のフックの登録が止まる</li>
+		<li>下の 3 つを、1 行ずつ結果を見ながら流す。2 つ目は、足りない登録を見せるだけで書かない。内容を利用者が確かめてから、3 つ目で書く</li>
+		<li>chat を使うプロジェクトには、root に <code>_chat_info.md</code> を利用者が用意する (接続先が入るので Git の管理外。clone では来ない)</li>
+		<li>Claude Code のアプリを完全に終了してから起動し直し (環境変数は、起動中のアプリに届かない)、新しいセッションを開く。共通ルールが読まれていることと、skill のリンクやフックの登録の不足が知らされないことを確かめる。以後は、セッションを開くたびに、フックが足りないリンクを張り、登録の不足を知らせる</li>
+	</ol>
+	<pre><code class="language-powershell">node "T:/ai-agent-rules/tools/10_setup/link-skills.ts"
+node "T:/ai-agent-rules/tools/10_setup/register-hooks.ts"
+node "T:/ai-agent-rules/tools/10_setup/register-hooks.ts" --apply</code></pre>
+	<p>どちらの道具も、最後の行に「要確認」の数を出す。1 件でもあると終了コードが 1 になるので、その上の ⚠️ の行を読んで直す。足りないだけなら 0 になる。</p>
 </section>
 
 <section class="ch01" id="ch01">

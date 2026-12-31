@@ -2,7 +2,7 @@
 
 AIエージェント (Claude Code・Codex 等) が参照する共通ルール。
 
-> 📅 作成: 2026-09-02 / 更新: 2026-12-25
+> 📅 作成: 2026-09-02 / 更新: 2026-12-31
 
 [^^](../)
 
@@ -28,6 +28,29 @@ Codex（cx）は `@path` の取り込み記法を持たないので、`~/.codex/
 パスは相対パスではなく、その環境で解決できる形で書く。Windows の Codex では `W:` のような subst ドライブが解決できなかったため、`C:/work` のような実パスを使う。
 
 ルールを複数のファイルに分けたときは、`@path` の直後に「◯◯の場合は `<clone先>/rules/xx-rules.md` を読む。」という日本語のコメントを添える。
+
+### 新しい Windows の PC を用意する
+
+クラウドと Linux の VM は対象外で、共通ルール「クラウド作業のルール」に従う。上から順に行う。`T:` の割り当てと取り込みの 1 行が済むまで、共通ルールは読まれない。
+
+1. git・gh・node・bun を入れ、`gh auth login` でログインする。Windows の開発者モードを有効にする (skill のリンクを張るのに要る)
+2. `C:/work` の下に、ai-agent-rules・ai-agent-tools・ai-chat-lite・PlayWright・ai-obsidian-vault を clone する。ai-agent-tools・ai-chat-lite・PlayWright では、それぞれのフォルダで `npm install` を流す。PlayWright のブラウザは、PlayWright の README に従って入れる
+3. `subst W: C:\work` と `subst T: C:\work` の 2 行を書いた cmd を、スタートアップのフォルダに置いて実行する。割り当ては再起動で消えるので、ログオンのたびに張り直す
+4. ai-agent-tools・ai-chat-lite・PlayWright の `bin` を、環境変数 `PATH` に足す
+5. システムの環境変数に、`AI_AGENT_PC_NICKNAME` (PC の愛称。決め方は共通ルール「同じプロジェクトを違う PC で触るとき」) と `AI_AGENT_OBSIDIAN_VAULT` (ai-obsidian-vault の場所) を入れる
+6. `~/.claude/CLAUDE.md` に、取り込みの 1 行 `@T:/ai-agent-rules/common-rules.md` を書く (上の `<clone先>` は `T:/ai-agent-rules` にする。Codex では実パスのまま)
+7. `~/.claude/settings.json` に、`cleanupPeriodDays` (値は共通ルール「セッションログの自動保存」) と、`env` の `AI_AGENT_PC_NICKNAME` (環境変数と同じ値)・`CLAUDE_CODE_USE_POWERSHELL_TOOL` (値は共通ルール「PowerShell ツールが無いときは psh で呼ぶ」) を書く。ファイルが無ければ作る。無いままだと、次のフックの登録が止まる
+8. 下の 3 つを、1 行ずつ結果を見ながら流す。2 つ目は、足りない登録を見せるだけで書かない。内容を利用者が確かめてから、3 つ目で書く
+9. chat を使うプロジェクトには、root に `_chat_info.md` を利用者が用意する (接続先が入るので Git の管理外。clone では来ない)
+10. Claude Code のアプリを完全に終了してから起動し直し (環境変数は、起動中のアプリに届かない)、新しいセッションを開く。共通ルールが読まれていることと、skill のリンクやフックの登録の不足が知らされないことを確かめる。以後は、セッションを開くたびに、フックが足りないリンクを張り、登録の不足を知らせる
+
+```powershell
+node "T:/ai-agent-rules/tools/10_setup/link-skills.ts"
+node "T:/ai-agent-rules/tools/10_setup/register-hooks.ts"
+node "T:/ai-agent-rules/tools/10_setup/register-hooks.ts" --apply
+```
+
+どちらの道具も、最後の行に「要確認」の数を出す。1 件でもあると終了コードが 1 になるので、その上の ⚠️ の行を読んで直す。足りないだけなら 0 になる。
 
 ## 2. 勉強会の資料
 
