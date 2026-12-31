@@ -5,7 +5,7 @@
 	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-git-add-all.ts", "timeout": 15, "statusMessage": "一括の git add・名指しの無い commit が無いか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-bash-cd.ts", "timeout": 15, "statusMessage": "Bash の cd が無いか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-handoff-delete.ts", "timeout": 15, "statusMessage": "引継ぎの復唱を確かめ中..." },
-	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-worktree-remove.ts", "timeout": 15, "statusMessage": "変更の残る worktree を消さないか確かめ中...", "pending": "i261230-01 で利用者に確認中" },
+	{ "event": "PreToolUse", "matcher": "Bash|PowerShell", "script": "guard-worktree-remove.ts", "timeout": 15, "statusMessage": "変更の残る worktree を消さないか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Bash|PowerShell|Write|Edit", "script": "guard-screen-capture.ts", "timeout": 15, "statusMessage": "画面の範囲を撮る呼び出しが無いか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Edit|Write", "script": "guard-utc-in-record.ts", "timeout": 15, "statusMessage": "作業記録に UTC の時刻が無いか確かめ中..." },
 	{ "event": "PreToolUse", "matcher": "Edit|Write", "script": "guard-generated-md.ts", "timeout": 15, "statusMessage": "生成物の .md を直接書き換えていないか確かめ中..." },
