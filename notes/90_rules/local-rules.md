@@ -97,7 +97,7 @@
 
 | 項目 | 値 | 備考 |
 |---|---|---|
-| 置き場 | `tools/80_ops/claude-hooks/` | SessionStart は `session-start.ts` (引数で copy・obsidian・resume を並べる)、Stop は `copy-session-jsonl.ts` ほか |
+| 置き場 | `tools/80_ops/claude-hooks/` | SessionStart は `session-start.ts` (引数で copy・setup・obsidian・resume・remote を並べる)、Stop は `copy-session-jsonl.ts` ほか。登録の一覧は `tools/10_setup/claude-hooks.json` |
 | 呼び方 | `node "W:/ai-agent-rules/tools/80_ops/claude-hooks/<名前>.ts"` | `settings.json` の hooks のコマンド。`W:` が見えない環境では動かない |
 | テスト | `tools/40_test/run-tests.cmd` | node と bun の全件 |
 | Vault の場所 | 環境変数 `AI_AGENT_OBSIDIAN_VAULT` | 未設定なら何も注入しない |
@@ -105,7 +105,7 @@
 #### やること
 
 - **フックを変えるときは、テストを先に書き、全件を通す**。通したあと、`settings.json` のコマンドそのままで試走する
-- **別の PC では、`settings.json` の hooks を、その PC のこのリポジトリの置き場に向けて書く**
+- **フックの登録は、`node tools/10_setup/register-hooks.ts` で足りない分を見て、利用者に見せてから `--apply` を付けて足す**。手で書かない。別の PC でも同じ。引数や timeout の違いは道具が直さないので、利用者に見せてから手で直す
 - **止めた記録 (`etc/english-deny-logs/`) と、会話ログのコピー (`etc/history/jsonl`) は、`.gitignore` で除外しているが、読んでよい**。英文で止まる件 (課題 i261031-08) の原因の確かめと、書く回数の数え方のため。読む範囲はこの 2 つだけで、ほかの除外したファイルには広げない
 
 #### 落とし穴
