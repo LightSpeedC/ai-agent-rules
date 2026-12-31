@@ -94,3 +94,4 @@ ai-boss の依頼 (m261227-3o、2026-12-27 16:07)。Vault を同期する Stop �
 - [済] ai-agent-tools (Leo) の依頼 (12/30、chat では m261230-2s): safe-push の取り込みが失敗すると、次の --all が、混ざった相手の版を commit・push して手元の変更を打ち消しうる (あちらの i261227-02 の 364-A で直し中)。直るまで、フックの側で「取り込みに失敗しました」の後の同期を見合わせるかを決める
 - [済] stale-lock.ts が、safe-push の印 (.git/safe-push-pull.json) があるときは index.lock を消さず、触らないよう知らせる形にするかを決める (ai-agent-tools (Leo) の依頼、12/30、safe-push の d5a33a5。急がない)
 - [着手] Kaz の settings.json でも、同期の登録の引数を 50、timeout を 60 にする (手で直す。Kaz の利用者の了承が要る)
+- [未] ai-agent-tools (Leo) の依頼 (12/31、m261231-4r、あちらの i261227-02): stale-lock.ts の、safe-push の印も残っているときの文を、safe-push の --recover で対象を表示して利用者に見せる案内に替える。フックからは --recover を流さない。急がない
