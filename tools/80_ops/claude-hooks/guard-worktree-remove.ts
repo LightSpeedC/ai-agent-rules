@@ -439,11 +439,51 @@ function humanText(entry: any): string {
 		.replace(/^\s*(```|~~~)[\s\S]*?^\s*\1/gm, '\n');
 }
 
-// 行全体が「<フォルダ名> を消して」の形か。引用 (>) の行は、頭が合わないので外れる
-function approves(text: string, name: string): boolean {
-	const n = name.normalize('NFKC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const re = new RegExp(`^\\s*(?:[-*]\\s+)?[「\`"']?${n}[」\`"']?\\s*を\\s*(?:消して|削除して)(?:ください)?[。.!]?\\s*$`, 'i');
-	return text.split(/\r?\n/).some((line) => re.test(line.normalize('NFKC')));
+// 名前の前に付いてよい説明。「マージできたら」「統合後の」のような条件を了承と読まないよう、決まった言い方だけを受ける
+const LEAD = String.raw`(?:(?:[\p{Script=Han}\p{Script=Katakana}ー]{1,8}用の?|使い捨ての?|この|その|残りの|残っている|不要な)\s*)?(?:worktree|ワークツリー|フォルダ)(?:\s*の\s*|\s*:\s*|\s+|(?=[「\x60"']))`;
+const LEAD_RE = new RegExp(`^${LEAD}`, 'iu');
+const ITEM = String.raw`(?:「[^「」]+」|\x60[^\x60]+\x60|"[^"]+"|'[^']+'|[^\s「」\x60"'、,・と]+)`;
+const ITEM_RE = new RegExp(ITEM, 'gu');
+const LIST_RE = new RegExp(String.raw`^${ITEM}(?:\s*[と、,・]\s*${ITEM})+$`, 'u');
+// 了承と見る 1 行の長さの上限。長い行の照合で、フックの時間切れにならないようにする
+const LINE_LIMIT = 500;
+
+const plain = (s: string): string => s.normalize('NFKC').toLowerCase();
+const unquote = (s: string): string => s.replace(/^[「`"']/, '').replace(/[」`"']$/, '');
+
+// 行全体が「<フォルダ名> を消して」の形か。名前を並べた形 (「A」と「B」を消して) と、前に説明の付いた形も受ける (12/31、利用者の指示)。
+// 並べたほかの名前は、known が worktree の名前と認めたものだけ (「マージできたら」等の条件を、名前と読まないため)。
+// 引用 (>) の行は、頭が合わないので外れる
+function approves(text: string, name: string, known: (other: string) => boolean): boolean {
+	const n = plain(name);
+	return text.split(/\r?\n/).some((raw) => {
+		if (raw.length > LINE_LIMIT) return false;
+		const body = plain(raw).trim().replace(/^[-*]\s+/, '').match(/^(.*\S)\s*を\s*(?:消して|削除して)(?:ください)?[。.!]?$/u)?.[1];
+		if (!body) return false;
+		return [body, body.replace(LEAD_RE, '')].some((list) => {
+			if (unquote(list) === n) return true;
+			if (!LIST_RE.test(list)) return false;
+			const names = (list.match(ITEM_RE) ?? []).map(unquote);
+			return names.includes(n) && names.every((other) => other === n || known(other));
+		});
+	});
+}
+
+// ほかの worktree の名前か。同じ置き場に今あるか、先に消した分なら、会話の記録にパスが出ている
+function siblingOf(dir: string, before: string[]): (other: string) => boolean {
+	const parent = dirname(dir);
+	return (other) => {
+		if (/[\\/]/.test(other) || /^\.+$/.test(other)) return false;
+		try {
+			if (lstatSync(join(parent, other, '.git')).isFile()) return true;
+		} catch {
+			// 今は無い
+		}
+		const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const re = new RegExp(`(?:^|[\\\\/\\s"'])${escape(plain(basename(parent)))}[\\\\/]+${escape(other)}(?![\\p{L}\\p{N}_.-])`, 'u');
+		// 記録は大きいので、置き場の名前がある行だけを調べる
+		return before.some((l) => l.includes(basename(parent)) && re.test(plain(l)));
+	};
 }
 
 // 今と同じ印で最初に止めた後に、利用者本人が了承しているか
@@ -452,10 +492,11 @@ function approved(d: Dirty, lines: string[]): boolean {
 	if (!d.lines) return false;
 	const from = lines.findIndex((l) => l.includes(d.mark));
 	if (from < 0) return false;
-	return lines.slice(from + 1).some((l) => {
-		if (!l.includes('"human"')) return false;
+	return lines.some((l, i) => {
+		if (i <= from || !l.includes('"human"')) return false;
 		try {
-			return approves(humanText(JSON.parse(l)), d.name);
+			// 発言そのものは、名前の根拠に数えない
+			return approves(humanText(JSON.parse(l)), d.name, siblingOf(d.dir, lines.slice(0, i)));
 		} catch {
 			return false;
 		}
