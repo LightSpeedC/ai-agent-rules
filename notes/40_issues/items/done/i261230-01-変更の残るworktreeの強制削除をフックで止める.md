@@ -5,6 +5,7 @@ title: 変更の残る worktree の強制削除を、PreToolUse で止める
 group: 他プロジェクトからの依頼（2026-12-20 起票）
 created: 2026-12-30
 started: 2026-12-30 09:25
+closed: 2026-12-31 13:29
 from: file-manager
 confirmed: true
 refs: m261230-1p
