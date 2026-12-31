@@ -77,3 +77,9 @@ refs: m261230-1p
 - `tmp/` の使い捨ての worktree で、セッションのツールから実際に流した。`git worktree remove --force` (Bash、未追跡 1 件) と `Remove-Item -Recurse -Force` (PowerShell、未追跡 1 件) は止まり、フォルダは残った。変更の無い worktree の `git worktree remove --force` は通った
 - 利用者が「〈フォルダ名〉 を消して」と書いたときに通ることは、実際の会話ではまだ確かめていない (試験では合格)
 - 全件の試験は、node・bun とも 863 件合格
+
+## 登録と実際の確かめ (12/31、Leo)
+
+- 利用者の了承を受けて、`register-hooks.ts --apply` で Leo の `settings.json` に登録した (12/31 13:00)。足した分だけが変わったことを、書く前の控えと比べて確かめた
+- `tmp/` の使い捨ての worktree で、セッションのツールから実際に流した。`git worktree remove --force` (PowerShell、未追跡 1 件) と `rm -rf` (Bash、未追跡 1 件) は止まり、ファイルは残った。変更の無い worktree の `git worktree remove --force` は通った
+- 残した `wt-dirty` で、利用者が「〈フォルダ名〉 を消して」と書いたときに通ることを確かめる
