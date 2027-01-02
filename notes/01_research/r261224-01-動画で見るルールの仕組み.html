@@ -62,6 +62,8 @@ details.script>summary{cursor:pointer;font-weight:700;font-size:1.1em;}
 .ch05{--accent:hsl(56,78%,25%);--accent2:hsl(56,58%,55%);--soft:hsl(56,28%,95%);}
 .ch06{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%);}
 footer{border-top:1px solid #d9dfe8;padding:18px 30px 30px;}
+.player:fullscreen{max-width:none;margin:0;padding:12px;background:#fff;color:#1c2330;overflow:auto;}
+.player:fullscreen .screen{width:100%;max-width:max(560px,calc((100vh - 230px)*16/9));margin:0 auto;}
 @media (max-width:640px){.wrap{padding:0 12px;}.titlebar{padding:16px 14px;}.caption{font-size:1.02em;min-height:6em;}}
 </style>
 </head>
@@ -69,7 +71,7 @@ footer{border-top:1px solid #d9dfe8;padding:18px 30px 30px;}
 <header class="titlebar"><div class="inner">
 	<h1>r261224-01 動画で見るルールの仕組み</h1>
 	<p class="lead">失敗から生まれた決まりを、1 か所に集め、全員に配り、守らせる。途中で止まって、自分で試せます。</p>
-	<p class="date">📅 作成: 2026-12-24 / 更新: 2026-12-25</p>
+	<p class="date">📅 作成: 2026-12-24 / 更新: 2027-01-03</p>
 </div></header>
 
 <div class="wrap">
@@ -96,6 +98,8 @@ footer{border-top:1px solid #d9dfe8;padding:18px 30px 30px;}
 			<select id="rate" aria-label="再生の速さ"><option value="0.75">0.75 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select>
 			<label><input id="voice" type="checkbox"> 声</label>
 			<label><input id="stops" type="checkbox" checked> 試す所で止まる</label>
+			<button id="through" type="button">▶ 止まらず最後まで</button>
+			<button id="full" type="button">⛶ 全画面</button>
 		</div>
 	</div>
 
@@ -146,8 +150,8 @@ const L = (t, d, o = {}) => `<path data-t="${t}" data-fx="draw" pathLength="1" d
 
 // ---------- 場面 ----------
 const RULES = ['セキュリティ', '進め方の原則', '確認と失敗', '記録と運用', '言語表記', 'コーディング', '性能', '堅牢性', '保守性', 'シェル実行', '作成日・更新日', 'Obsidian'];
-const SKILLS = ['cloud', 'coding-details', 'db-schema', 'feature-workflow', 'git', 'github-pages', 'html', 'html-log', 'issue-management', 'markdown', 'project-layout', 'record-ops', 'session-handover', 'shared-env', 'shell-details', 'spec', 'sqlite', 'test', 'tutorial', 'windows-desktop'];
-const skillPos = i => [762 + (i % 3) * 196, 216 + Math.floor(i / 3) * 66];
+const SKILLS = ['cloud', 'coding-details', 'db-schema', 'feature-workflow', 'git', 'github-pages', 'html', 'html-log', 'issue-management', 'markdown', 'project-layout', 'record-ops', 'session-handover', 'shared-env', 'shell-details', 'spec', 'sqlite', 'test', 'tutorial', 'windows-desktop', 'team', 'video'];
+const skillPos = i => [762 + (i % 3) * 196, 216 + Math.floor(i / 3) * 60];
 const PX = [240, 640, 1040];
 const project = (i, mood) => `<rect x="-150" y="-85" width="300" height="170" rx="14" fill="#fff" stroke="#b9c4d6" stroke-width="2.5"/>` + `<g transform="translate(-88,8)">${chara(mood, 112)}</g>` + T(52, -42, 'プロジェクト ' + 'ABC'[i], { s: 22 });
 const LOOP = [[230, 220], [640, 190], [1050, 220], [1050, 590], [640, 620], [230, 590]];
@@ -202,13 +206,14 @@ const SCENES = [
 	{
 		title: '集めて配る: 原本は 1 つ', hue: 224,
 		cues: [
-			'原本は common-rules.md。セキュリティからテストまで、21 の章が並びます。',
+			'原本は common-rules.md。セキュリティからテストまで、22 の章が並びます。',
 			'コピーは配りません。個人の指示ファイルに、原本を指す 1 行を書くだけです。',
 			'この 1 行を書いた PC では、どのプロジェクトでセッションを開いても、同じ原本が読み込まれます。',
 			'そのプロジェクトだけの決まりは、ローカルルールに分けます。食い違えば、そちらが優先です。',
 			'では、決まりを 1 つ直してみましょう。どちらの方式で直しますか。'
 		],
-		draw: c => A(.4, 640, 190, B(470, 112, 224, ['common-rules.md', '共通ルールの原本 (21 章)'], { s: 29 }), { fx: 'pop' })
+		thru: 'では、決まりを 1 つ直してみましょう。2 つの方式を、順に見ます。',
+		draw: c => A(.4, 640, 190, B(470, 112, 224, ['common-rules.md', '共通ルールの原本 (22 章)'], { s: 29 }), { fx: 'pop' })
 			+ L(c[1] + 1, 'M640 318V252') + A(c[1] + .5, 640, 365, P(520, 94, 224, ['~/.claude/CLAUDE.md', '@<clone先>/common-rules.md'], { s: 24, mono: true }))
 			+ PX.map((x, i) => L(c[2] + .3 + i * .4, `M640 414 C640 460 ${x} 440 ${x} 486`) + A(c[2] + .6 + i * .4, x, 575, project(i, 'happy'), { fx: 'pop' })
 				+ A(c[3] + .5 + i * .3, x + 52, 582, P(172, 40, 56, '＋ローカルルール', { s: 19 }), { fx: 'pop' })).join(''),
@@ -228,14 +233,15 @@ const SCENES = [
 		cues: [
 			'AI が一度に覚えておける量には限りがあります。作業机のようなものです。',
 			'いつも読むのは、核になる 12 のファイル。フォルダ rules に置きます。',
-			'残りはスキルちゃんが預かります。20 の skill が棚に並び、必要なときだけ机に出ます。',
+			'残りはスキルちゃんが預かります。22 の skill が棚に並び、必要なときだけ机に出ます。',
 			'頼みごとを選んでください。どの skill が机に出るでしょう。'
 		],
+		thru: '頼みごとによって、どの skill が机に出るかを、順に見ます。',
 		draw: c => A(.3, 330, 400, `<rect x="-280" y="-270" width="560" height="560" rx="20" fill="#fff" stroke="#7a879c" stroke-width="3"/>` + T(0, -228, '作業机 (コンテキスト)', { s: 26 }))
 			+ RULES.map((r, i) => A(c[1] + .5 + i * .18, 160 + (i % 3) * 170, 235 + Math.floor(i / 3) * 74, B(160, 58, 224, r, { s: 20 }), { fx: 'pop' })).join('')
 			+ A(c[1] + 2.8, 330, 522, T(0, 0, 'いつも読む: rules/ の 12 ファイル', { s: 22 }))
 			+ A(c[3], 330, 610, `<rect x="-190" y="-42" width="380" height="84" rx="12" fill="none" stroke="#97a1ae" stroke-width="3" stroke-dasharray="10 8"/>` + T(0, 8, '必要なときの skill', { s: 22, f: '#5a6472' }))
-			+ A(c[2] + .2, 958, 400, `<rect x="-302" y="-270" width="604" height="560" rx="20" fill="hsl(150,30%,96%)" stroke="hsl(150,45%,45%)" stroke-width="3"/>` + T(-40, -228, '棚: skills/ の 20 個', { s: 26 }))
+			+ A(c[2] + .2, 958, 400, `<rect x="-302" y="-270" width="604" height="560" rx="20" fill="hsl(150,30%,96%)" stroke="hsl(150,45%,45%)" stroke-width="3"/>` + T(-40, -228, '棚: skills/ の 22 個', { s: 26 }))
 			+ A(c[2] + .4, 1196, 142, chara('skill', 92), { fx: 'pop' })
 			+ SKILLS.map((s, i) => { const [x, y] = skillPos(i); return A(c[2] + .8 + i * .1, x, y, P(182, 50, 150, s, { s: 20 }), { fx: 'pop' }); }).join(''),
 		choices: [
@@ -250,11 +256,12 @@ const SCENES = [
 		cues: [
 			'文章の決まりは、AI がうっかり破ることがあります。',
 			'そこで、フックくんの出番です。決まった場面で自動で動くプログラムです。',
-			'見張る場面は 5 つ。セッションの始まりから応答の終わりまで、2026 年 12 月 25 日の時点で 19 本が動いています。',
+			'見張る場面は 5 つ。セッションの始まりから応答の終わりまで、2027 年 1 月 3 日の時点で 22 本が登録されています。',
 			'ツールの前のフックを試しましょう。クロード君に、どのコマンドを打たせますか。'
 		],
+		thru: 'ツールの前のフックを見ましょう。クロード君が、4 つのコマンドを順に打ちます。',
 		draw: c => {
-			const ev = [['始まり', 1, ['記憶を渡す', '会話を保存']], ['発言', 2, ['状態の色を', '促す']], ['ツールの前', 9, ['危ない操作を', '止める']], ['ツールの後', 1, ['文字コードを', '揃える']], ['応答の終わり', 6, ['日本語かを', '確かめる']]];
+			const ev = [['始まり', 1, ['記憶を渡す', '会話を保存']], ['発言', 3, ['状態の色を', '促す']], ['ツールの前', 11, ['危ない操作を', '止める']], ['ツールの後', 1, ['文字コードを', '揃える']], ['応答の終わり', 6, ['日本語かを', '確かめる']]];
 			return A(.4, 640, 330, chara('sad', 220), { fx: 'pop', out: c[1] }) + A(1.2, 860, 240, B(220, 56, 0, '⚠️ うっかり…'), { fx: 'pop', out: c[1] })
 				+ A(c[1] + .2, 640, 330, chara('hook', 240), { fx: 'pop', out: c[2] })
 				+ L(c[2] + .2, 'M130 180H1150', { w: 8, c: '#b9c4d6' })
@@ -279,6 +286,7 @@ const SCENES = [
 			'反映したら、周知の案を見せ、了承を得てからチャットで知らせます。commit と push で、履歴にも残します。',
 			'こうして、1 回の失敗が、全員の学びになります。'
 		],
+		thru: '利用者の言葉で、書き込むかどうかが決まります。3 つの言葉を、順に見ます。',
 		gate: 3,
 		draw: c => {
 			const at = [.4, 3.2, c[1] + .4, c[2] + .4, c[4] + .4, c[5] + .4], hues = [0, 280, 224, 140, 168, 18];
@@ -297,9 +305,10 @@ const SCENES = [
 			'気になる部品を選んで、役割を確かめてください。',
 			'失敗を、全員の学びに変える。それが ai-agent-rules です。'
 		],
+		thru: '6 つの部品の役割を、順に確かめます。',
 		gate: 2,
 		draw: c => {
-			const n = [['原本', 'common-rules.md', 224], ['skill', 'skills/ 20 個', 150], ['フック', 'settings.json', 215], ['記憶', 'Obsidian Vault', 280], ['チャット', 'ai-chat-lite', 168], ['課題', 'issue コマンド', 18]];
+			const n = [['原本', 'common-rules.md', 224], ['skill', 'skills/ 22 個', 150], ['フック', 'settings.json', 215], ['記憶', 'Obsidian Vault', 280], ['チャット', 'ai-chat-lite', 168], ['課題', 'issue コマンド', 18]];
 			return n.map((e, i) => { const t = i < 3 ? 1 + i * .8 : c[1] + .5 + (i - 3) * 1.6, [x, y] = MAP[i], up = i < 3; const x2 = x === 640 ? 640 : x < 640 ? 480 : 800; return L(t + .3, `M${x} ${up ? y + 60 : y - 60}L${x2} ${up ? 334 : 466}`, { w: 5 }) + A(t, x, y, B(290, 110, e[2], [e[0], e[1]], { s: 27 }), { fx: 'pop', pick: i }); }).join('')
 				+ A(.3, 640, 400, `<rect x="-200" y="-64" width="400" height="128" rx="18" fill="#fff" stroke="#7a879c" stroke-width="3"/>` + [-120, 0, 120].map(x => `<g transform="translate(${x},-10)">${chara('happy', 88)}</g>`).join('') + T(0, 54, 'それぞれのセッション', { s: 21 }), { fx: 'pop' });
 		},
@@ -330,6 +339,9 @@ SCENES.forEach((s, i) => {
 });
 
 // ---------- 再生 ----------
+// 通し: 触る場面で止めず、選択肢を順に自動で見せる
+const THROUGH = false;
+let through = THROUGH, auto = null;
 const $ = id => document.getElementById(id);
 const stage = $('stage'), still = matchMedia('(prefers-reduced-motion: reduce)');
 stage.innerHTML = DEFS + '<g id="bg"></g><g id="main"></g><g id="react"></g>';
@@ -374,7 +386,7 @@ function render() {
 	const key = i + ':' + k + ':' + (react ? react.label : '');
 	if (key !== cueKey) {
 		cueKey = key;
-		const text = react ? react.say : s.cues[k];
+		const text = react ? react.say : through && s.thru && k === s.gate ? s.thru : s.cues[k];
 		$('caption').textContent = text;
 		if (playing || react) speak(text);
 	}
@@ -404,15 +416,18 @@ function pick(i) {
 	const s = SCENES[cur];
 	if (!inGate(s, now - s.start)) return;
 	$('cover').hidden = true;
-	now = s.start + s.gateAt; playing = false; waiting = true;
+	now = s.start + s.gateAt; playing = false; waiting = true; auto = null;
 	react = s.choices[i]; reactT = 0; cueKey = '';
 	reactG.innerHTML = react.draw();
 	render();
 }
-function clearReact() { react = null; reactG.innerHTML = ''; waiting = false; }
+function clearReact() { react = null; reactG.innerHTML = ''; waiting = false; auto = null; }
+function showAuto(k) { auto = { k, t: 0 }; react = SCENES[cur].choices[k]; reactT = 0; cueKey = ''; holding = 0; reactG.innerHTML = react.draw(); }
 function seek(t) { hush(); clearReact(); now = Math.min(total, Math.max(0, t)); cueKey = ''; holding = 0; $('cover').hidden = true; render(); }
 function play() {
 	$('cover').hidden = true;
+	// 通しの途中で止めたときは、見せていた選択肢の続きから
+	if (auto) { hush(); playing = true; cueKey = ''; render(); return; }
 	if (now >= total && !waiting) now = 0;
 	if (waiting) { const s = SCENES[cur]; now = Math.min(total, s.start + s.gateAt + .06); }
 	clearReact(); hush(); playing = true; cueKey = ''; holding = 0; render();
@@ -422,7 +437,16 @@ function pause() { playing = false; hush(); render(); }
 function frame(ts) {
 	const dt = Math.min(.1, (ts - last) / 1000) * +$('rate').value; last = ts;
 	if (react) { reactT += dt; if (reactT < 6) paint(reactG, reactT); }
-	if (playing) {
+	if (playing && auto) {
+		const s = SCENES[cur];
+		auto.t += dt;
+		// 字幕の長さと声の終わりを待って、次の選択肢へ
+		if (auto.t >= cueLen(react.say) && (!talking() || (holding += dt) >= 15)) {
+			if (auto.k + 1 < s.choices.length) showAuto(auto.k + 1);
+			else { clearReact(); now = s.start + s.gateAt + .06; cueKey = ''; holding = 0; }
+		}
+		render();
+	} else if (playing) {
 		const s = SCENES[cur], t = now - s.start;
 		const next = s.c.find(x => x > t + .0001) ?? s.len;
 		const edge = s.start + next - .08;
@@ -430,7 +454,8 @@ function frame(ts) {
 		if (now + dt >= edge && talking() && holding < 15) { holding += dt; now = Math.max(now, Math.min(now + dt, edge)); }
 		else {
 			const to = now + dt, gate = s.choices ? s.start + s.gateAt : Infinity;
-			if ($('stops').checked && now < gate && to >= gate) { now = gate; playing = false; waiting = true; }
+			if (through && now < gate && to >= gate) { now = gate; showAuto(0); }
+			else if ($('stops').checked && now < gate && to >= gate) { now = gate; playing = false; waiting = true; }
 			else { if (to >= s.start + next) holding = 0; now = Math.min(total, to); if (now >= total) playing = false; }
 		}
 		render();
@@ -448,10 +473,18 @@ function findVoice() {
 	$('startVoice').hidden = !jaVoice;
 	$('coverNote').textContent = jaVoice ? '' : '日本語の声が見つからないため、字幕で再生します。';
 }
+// 読みの表。字幕の表記は変えず、声に渡す読みだけを替える
+const YOMI = [
+	[/サーバ(?!ー)/g, 'サーバー'], [/待つ間に/g, '待つあいだに'], [/その間も/g, 'そのあいだも'], [/引いた数まで/g, '引いたかずまで'],
+	[/選んで開けます/g, '選んでひらけます'], [/足します/g, 'たします'], [/止まりません/g, 'とまりません'], [/応えない/g, 'こたえない'],
+	[/並べ方/g, '並べかた'], [/頼らない/g, 'たよらない'], [/(\d)\s*[〜～]/g, '$1から'], [/7-Zip/g, 'セブンズィップ'],
+	[/TortoiseGit/g, 'トータスギット'], [/node_modules/g, 'ノード・モジュールズ'], [/IFileOperation/g, 'アイ・ファイル・オペレーション'], [/\bexe\b/g, 'エグゼ']
+];
+const yomi = text => YOMI.reduce((s, [re, to]) => s.replace(re, to), text);
 function speak(text) {
 	if (!$('voice').checked || !jaVoice) return;
 	synth.cancel();
-	const u = utter = new SpeechSynthesisUtterance(text);
+	const u = utter = new SpeechSynthesisUtterance(yomi(text));
 	u.voice = jaVoice; u.lang = 'ja-JP'; u.rate = Math.min(2, 1.1 * +$('rate').value);
 	let started = false;
 	u.onstart = () => { started = true; };
@@ -477,6 +510,13 @@ $('seek').oninput = e => { playing = false; seek(+e.target.value); };
 $('play').onclick = () => playing ? pause() : play();
 $('startVoice').onclick = () => { $('voice').checked = true; play(); };
 $('startMute').onclick = () => { $('voice').checked = false; play(); };
+$('through').onclick = () => {
+	through = true; $('stops').checked = false;
+	if (waiting) { const s = SCENES[cur]; clearReact(); now = s.start + s.gateAt - .01; }
+	play();
+};
+$('stops').onchange = () => { if ($('stops').checked) through = false; };
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('player').requestFullscreen();
 // 声と速さの切り替えは、いまの字幕から効かせる
 const respeak = () => { hush(); if (playing || react) speak($('caption').textContent); };
 $('voice').onchange = $('rate').onchange = respeak;
