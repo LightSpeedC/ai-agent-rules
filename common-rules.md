@@ -110,6 +110,10 @@
 
 <!-- 勉強会資料・学習資料を作成・編集するときは、Skill ツールで `light-tutorial` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-tutorial/SKILL.md` を読む。 -->
 
+# 説明の動画の作成ルール
+
+<!-- 説明の動画を HTML で作る・直すときは、Skill ツールで `light-video` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-video/SKILL.md` を読む。 -->
+
 # HTML→Markdown 変換ルール
 
 <!-- HTML を Markdown に変換するとき (html2md を流すとき)、または Markdown を新規作成するときは、Skill ツールで `light-markdown` を呼び、その指示に従うこと。Skill が使えない環境では `skills/light-markdown/SKILL.md` を読む。 -->
